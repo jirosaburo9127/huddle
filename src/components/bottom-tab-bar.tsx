@@ -74,7 +74,8 @@ export function BottomTabBar({ workspaceSlug, workspaceId, currentUserId, member
   const sidebarOpen = useMobileNavStore((s) => s.sidebarOpen);
   const pathParts = pathname.split("/").filter(Boolean);
   const isTalk = sidebarOpen;
-  const isHome = !sidebarOpen && (pathParts.length <= 1 || pathParts[1] === "home");
+  // 宇宙 WS ではトップ = ステーションなので station もホーム扱い
+  const isHome = !sidebarOpen && (pathParts.length <= 1 || pathParts[1] === "home" || pathParts[1] === "station");
   const isCalendar = !sidebarOpen && pathname.includes("/calendar");
   const [showQuickPost, setShowQuickPost] = useState(false);
   const currentUserProfile = useMemo(() => {

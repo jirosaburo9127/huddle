@@ -1121,7 +1121,8 @@ export function Sidebar({
           {/* PC: ホーム（タイムライン）への導線。スマホは下タブの「ホーム」が担う */}
           {(() => {
             const homeHref = `/${workspaceSlug}`;
-            const isHome = pathname === homeHref || pathname === `${homeHref}/home`;
+            // 宇宙 WS ではトップ = ステーションなので /station も同じ扱い
+            const isHome = pathname === homeHref || pathname === `${homeHref}/home` || pathname === `${homeHref}/station`;
             return (
               <Link
                 href={homeHref}
