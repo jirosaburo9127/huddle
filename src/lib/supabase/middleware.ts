@@ -13,8 +13,6 @@ export async function updateSession(request: NextRequest) {
   const isInvitePage = request.nextUrl.pathname.startsWith("/invite");
   // 共有ダッシュボード（伴走マイスター向け）はログイン不要
   const isSharePage = request.nextUrl.pathname.startsWith("/share/");
-  // 宇宙ワークスペースの公開ページ（ログイン不要。返すのは集計値と公開設定の項目だけ）
-  const isPublicStationPage = request.nextUrl.pathname.startsWith("/p/");
   // LP / マーケティングページ
   const isMarketingPage = request.nextUrl.pathname === "/about";
   // UIモックページ（開発用）
@@ -31,7 +29,7 @@ export async function updateSession(request: NextRequest) {
   if (isStaticAsset) return supabaseResponse;
 
   // 認証不要ページではSupabaseクライアント生成もスキップして即座にレスポンス
-  if (isAuthPage || isInvitePage || isSharePage || isPublicStationPage || isMarketingPage || isCalendarFeed || isMockPage) {
+  if (isAuthPage || isInvitePage || isSharePage || isMarketingPage || isCalendarFeed || isMockPage) {
     return supabaseResponse;
   }
 
@@ -71,6 +69,11 @@ export async function updateSession(request: NextRequest) {
     // (/about はLP専用の公開ページとして別途アクセス可能にしてあるが、
     //  未認証リダイレクト先にすると Capacitor アプリでログインに戻れなくなるため /login に固定)
     url.pathname = "/login";
+    // ログイン後に元のページへ戻れるよう、開こうとしていた場所を next に入れる
+    // （例: QR からチェックイン画面を開いた人が、ログイン後にチェックイン画面へ戻る）
+    const original = request.nextUrl.pathname + request.nextUrl.search;
+    url.search = "";
+    if (request.nextUrl.pathname !== "/") url.searchParams.set("next", original);
     return NextResponse.redirect(url);
   }
 

@@ -128,7 +128,7 @@ function SettingsSection({ data }: { data: AdminData }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, borderRadius: 14, background: C.map, border: `1px solid ${C.line}` }}>
         <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, cursor: "pointer" }}>
           <input type="checkbox" checked={pub} onChange={(e) => setPub(e.target.checked)} style={{ width: 18, height: 18 }} />
-          公開ページを出す（ログインしていない人にも見える）
+          公開ページを出す（Huddle にログインした人なら、会員でなくても見える）
         </label>
         <span style={{ fontSize: 13, color: C.muted, lineHeight: 1.6 }}>
           公開ページに出るのは、紹介文・ラボとチームの数・会員の数・惑星・協賛企業名だけです。チャットの中身や会員の名前は出ません。

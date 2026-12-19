@@ -4,8 +4,8 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PublicStationView, type PublicStation } from "./public-view";
 
-// 宇宙ワークスペースの公開ページ（ログイン不要）。
-// データは get_public_station（anon 可）だけ。公開を有効にした WS の集計値・惑星・協賛企業名しか返らない。
+// 宇宙ワークスペースの紹介ページ（ログインした人だけ。未ログインは proxy でログイン画面へ）。
+// データは get_public_station だけ。公開を有効にした WS の集計値・惑星・協賛企業名しか返らない。
 export const dynamic = "force-dynamic";
 
 const getPublicStation = cache(async (slug: string): Promise<PublicStation | null> => {

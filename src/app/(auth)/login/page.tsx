@@ -13,13 +13,37 @@ export default function LoginPage() {
   );
 }
 
+/**
+ * ログイン後に戻る先（?next=）を検証する。同じサイト内のパスだけ許す
+ * （"//evil.com" や "/\\evil.com" のような外部への飛ばしは弾く）
+ */
+function safeNextPath(next: string | null): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
+  if (/^\/(login|signup|forgot-password|reset-password)(\/|\?|$)/.test(next)) return null;
+  try {
+    const url = new URL(next, window.location.origin);
+    if (url.origin !== window.location.origin) return null;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return null;
+  }
+}
+
 /** ログイン後のワークスペースリダイレクト処理 */
 async function redirectToWorkspace(
   supabase: ReturnType<typeof createClient>,
-  inviteToken: string | null
+  inviteToken: string | null,
+  nextPath: string | null
 ) {
   if (inviteToken) {
     window.location.href = `/invite/${inviteToken}`;
+    return;
+  }
+
+  // ログイン前に開こうとしていたページへ戻す（iOS アプリの WebView は相対 URL の遷移が効かないので絶対 URL で）
+  const next = safeNextPath(nextPath);
+  if (next) {
+    window.location.href = `${window.location.origin}${next}`;
     return;
   }
 
@@ -47,6 +71,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
   const inviteToken = searchParams.get("invite");
+  const nextPath = searchParams.get("next");
   const supabase = createClient();
 
   // MFAチャレンジ用state
@@ -168,7 +193,7 @@ function LoginForm() {
       }
 
       // MFA不要 or 完了 → 通常のリダイレクト
-      await redirectToWorkspace(supabase, inviteToken);
+      await redirectToWorkspace(supabase, inviteToken, nextPath);
     } catch {
       setError("ログインに失敗しました");
     } finally {
@@ -218,7 +243,7 @@ function LoginForm() {
       }
 
       // 検証成功 → リダイレクト
-      await redirectToWorkspace(supabase, inviteToken);
+      await redirectToWorkspace(supabase, inviteToken, nextPath);
     } catch {
       setError("認証に失敗しました");
     } finally {
