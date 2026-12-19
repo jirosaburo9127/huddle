@@ -22,28 +22,8 @@ import {
 } from "@/lib/station/map";
 import { stationDot, stationMono } from "@/lib/station/fonts";
 
-// ステーション画面の配色（Huddle のテーマとは独立した宇宙用の配色）
-const C = {
-  bg: "#070B18",
-  map: "#0B1124",
-  panel: "#0A0F20",
-  card: "#0E1530",
-  cardSoft: "#141B36",
-  line: "#1C2440",
-  lineStrong: "#26305A",
-  text: "#EEF2FF",
-  sub: "#C3CBE2",
-  muted: "#A9B4D0",
-  faint: "#8C97B8",
-  accent: "#FF8A3D",
-  accentInk: "#1A0E05",
-  accentText: "#FFB07A",
-  idea: "#FFD27A",
-  done: "#8FE6B2",
-  doneBg: "#10241D",
-  doneLine: "#245241",
-  live: "#6FE7A0",
-} as const;
+import { C } from "@/lib/station/theme";
+import { StationLogo, StationNav, StationGlobalStyle } from "./station-chrome";
 
 const ROOM_MESSAGE_LIMIT = 30;
 
@@ -75,7 +55,16 @@ function one<T>(v: T | T[] | null | undefined): T | null {
   return v ?? null;
 }
 
-export function StationView({ data, currentUserId }: { data: StationMapData; currentUserId: string }) {
+export function StationView({
+  data,
+  currentUserId,
+  hereCount,
+}: {
+  data: StationMapData;
+  currentUserId: string;
+  // いまビルにいる人の数（チェックイン中）
+  hereCount: number;
+}) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const setSidebarOpen = useMobileNavStore((s) => s.setSidebarOpen);
@@ -312,6 +301,7 @@ export function StationView({ data, currentUserId }: { data: StationMapData; cur
         .st-scroll::-webkit-scrollbar{width:6px}.st-scroll::-webkit-scrollbar-thumb{background:${C.lineStrong};border-radius:3px}
         @media (prefers-reduced-motion: reduce){.st-live{animation:none}.st-orb{transition:none}}
       `}</style>
+      <StationGlobalStyle />
 
       <div style={{ minHeight: "100%", display: "flex", flexDirection: "column" }}>
         {/* ---------- ヘッダー ---------- */}
@@ -339,6 +329,18 @@ export function StationView({ data, currentUserId }: { data: StationMapData; cur
             </span>
           </div>
           <div style={{ flexGrow: 1 }} />
+          <Link
+            href={`/${data.workspace.slug}/station/community`}
+            aria-label={`いまビルにいる人 ${hereCount}人`}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8, minHeight: 36, padding: "0 12px", borderRadius: 999,
+              border: `1px solid ${C.lineStrong}`, color: C.sub, fontSize: 13, textDecoration: "none", whiteSpace: "nowrap",
+            }}
+          >
+            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: hereCount > 0 ? C.here : C.faint }} />
+            ビルに {hereCount}人
+          </Link>
+          <StationNav workspaceSlug={data.workspace.slug} />
           <div
             role="group"
             aria-label="表示の切り替え"
@@ -816,15 +818,6 @@ function UnreadBadge({ count }: { count: number }) {
     >
       {count > 99 ? "99+" : count}
     </span>
-  );
-}
-
-function StationLogo() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-      <circle cx="14" cy="14" r="9" fill={C.accent} />
-      <ellipse cx="14" cy="14" rx="13" ry="4.5" fill="none" stroke="#FFD2B0" strokeWidth="1.5" transform="rotate(-20 14 14)" />
-    </svg>
   );
 }
 

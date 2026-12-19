@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/supabase/auth";
-import { getStationMap } from "@/lib/station/server";
+import { getHereCount, getStationMap } from "@/lib/station/server";
 import { StationView } from "./station-view";
 
 // 惑星の人数・未読・最新投稿は開くたびに最新を出す
@@ -19,5 +19,7 @@ export default async function StationPage({
   // ステーション未設定の WS では通常のホームへ戻す
   if (!data) redirect(`/${workspaceSlug}`);
 
-  return <StationView data={data} currentUserId={user.id} />;
+  const hereCount = await getHereCount(data.workspace.id);
+
+  return <StationView data={data} currentUserId={user.id} hereCount={hereCount} />;
 }

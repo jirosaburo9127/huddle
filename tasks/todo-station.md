@@ -12,13 +12,16 @@
 - [x] 惑星・月・ロケットはコンポーネント内の SVG/単色で描画（グラデなし）。UiIcon への追加は不要だった
 - [x] tsc / eslint / npm run build 成功・Playwright（1440・390）で目視
 - [x] 既存WS（smoke-test-ws）はホームのまま変化なしを確認
-- [ ] ビル（在館者）ボタン → 第2段階で追加
-- [ ] デプロイ（要: Xcode ライセンス同意 → git）
+- [x] ビル（在館者）ボタン → 第2段階でマップ右上に「ビルに N人」として追加
+- [x] デプロイ（2026-12-19 e15a8ea・本番で 1440/390 表示確認）
 
 ## 第2段階: 人とビル
-- [ ] passports / checkins migration
-- [ ] パスポート・チェックイン・コミュニティ画面
-- [ ] qrcode パッケージ（承認済み）・管理画面の QR
+- [x] migration 20261219010000_station_people.sql（areas / station_secrets / station_passports / station_checkins / save_station_passport / set_station_status / station_check_in・out / get_station_people）本番DB適用
+- [x] パスポート（発行・更新・仲間のおすすめ）・チェックイン（QRトークン必須・エリア選択・チェックアウト）・コミュニティ（輪のマップ・絞り込み・プロフィール・あいさつ=DM）
+- [x] qrcode パッケージ追加・運営向け入口QR（/station/checkin/qr、管理者のみ・印刷用）
+- [x] 権限テスト（外部者は全部不可・会員はトークン読めない/違うトークン不可/直接書き込み不可/kids を自分で選べない/他WSのラボを混ぜられない・anon 不可）
+- [ ] 要相談: 未ログインで QR を読むとログイン後にチェックイン画面へ戻らない（ログインが遷移先を保持しない）
+- [ ] 第4段階へ: kids 会員の名前を伏せる・DM 禁止（いまは kids を設定する手段が無いので実害なし）
 
 ## 第3段階: ラボとチーム
 - [ ] lab_proposals / supports / 打ち上げトリガー / team_stories
@@ -38,3 +41,10 @@
 - 落とし穴: WS トップ（segment ""）だと MikanFab が「投稿欄なし」と判定して送信ボタンに重なる → /station へ転送して解決＋PCは入力欄右に余白。
 - 落とし穴: Playwright でログイン送信がハイドレーション前だと素の GET /login? になる → networkidle＋待機。
 - テストアカウント huddle-test は mie-space の一般会員として残置（第2段階以降の検証用。最後に外す）。
+### 第2段階（2026-12-19）
+- 在館は「チェックアウトしていない かつ 日本時間で今日チェックイン」で判定（cron 不要）。マップの人数は getHereCount、一覧は get_station_people で同じ条件。
+- 入口QRのトークンは station_secrets（管理者だけ SELECT 可）。stations は会員全員が読めるので別テーブルにした。チェックイン後は URL からトークンを消す。
+- 会員の種類は発行時だけ本人が選べる（kids 以外）。発行後の変更は管理者のみ（管理画面は第4段階）。
+- 「あいさつする」は create-dm-modal と同じ手順を src/lib/station/open-dm.ts に切り出して使用（モーダル側は触っていない）。
+- 落とし穴: React Compiler の lint（preserve-manual-memoization）で useMemo の依存が弾かれる → 手動 useMemo を外して解決。
+- 落とし穴: スマホのボトムシートは下タブ（z-55）に隠れる → シートを bottom: 56px+safe-area に置く。
