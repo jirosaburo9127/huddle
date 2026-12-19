@@ -94,6 +94,8 @@ export function Sidebar({
   isMaster = false,
 }: SidebarProps) {
   const pathname = usePathname();
+  // 宇宙 WS のステーション画面（/[ws]/station…）では PC のサイドバーを出さない（スマホはトーク一覧として残す）
+  const isStationPage = pathname.split("/")[2] === "station";
   const router = useRouter();
   // 未読カウントをローカルstate化（Realtime+クリックで更新するため）
   // NOTE: prop → state のシンク useEffect は意図的に置いていない。
@@ -898,6 +900,7 @@ export function Sidebar({
           fixed top-0 bottom-14 left-0 z-40 w-full sm:w-64 bg-surface lg:bg-sidebar flex flex-col lg:border-r lg:border-border/50
           transform-gpu transition-transform duration-200 ease-out
           lg:bottom-0 lg:relative lg:z-auto lg:translate-x-0 lg:transform-none
+          ${isStationPage ? "lg:hidden" : ""}
           ${sidebarOpen ? "translate-x-0 pointer-events-auto" : "-translate-x-[24%] pointer-events-none lg:pointer-events-auto"}
         `}
       >
