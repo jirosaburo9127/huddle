@@ -15,6 +15,8 @@ const NAV = [
   { key: "passport", label: "パスポート" },
   { key: "launch", label: "打ち上げ" },
   { key: "timeline", label: "年表" },
+  { key: "newsletter", label: "通信" },
+  { key: "kids", label: "キッズ" },
 ] as const;
 
 export function StationLogo({ size = 26 }: { size?: number }) {
@@ -26,12 +28,14 @@ export function StationLogo({ size = 26 }: { size?: number }) {
   );
 }
 
-export function StationNav({ workspaceSlug }: { workspaceSlug: string }) {
+export function StationNav({ workspaceSlug, isAdmin = false }: { workspaceSlug: string; isAdmin?: boolean }) {
   const pathname = usePathname();
   const current = pathname.split("/")[3] ?? "";
+  // 運営管理は管理者にだけ出す（ページ側でも管理者以外は入れない）
+  const items = isAdmin ? [...NAV, { key: "admin", label: "運営" } as const] : NAV;
   return (
     <nav aria-label="ステーションのページ" style={{ display: "flex", flexWrap: "wrap", gap: 4, maxWidth: "100%" }}>
-      {NAV.map((n) => {
+      {items.map((n) => {
         const on = current === n.key;
         return (
           <Link
@@ -57,10 +61,12 @@ export function StationNav({ workspaceSlug }: { workspaceSlug: string }) {
 export function StationFrame({
   workspaceSlug,
   workspaceName,
+  isAdmin = false,
   children,
 }: {
   workspaceSlug: string;
   workspaceName: string;
+  isAdmin?: boolean;
   children: ReactNode;
 }) {
   const setSidebarOpen = useMobileNavStore((s) => s.setSidebarOpen);
@@ -86,7 +92,7 @@ export function StationFrame({
             <span style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{workspaceName}</span>
           </div>
           <div style={{ flexGrow: 1 }} />
-          <StationNav workspaceSlug={workspaceSlug} />
+          <StationNav workspaceSlug={workspaceSlug} isAdmin={isAdmin} />
         </header>
         {children}
       </div>

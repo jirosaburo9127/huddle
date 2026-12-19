@@ -68,7 +68,7 @@ export function CheckinView({
   }
 
   return (
-    <StationFrame workspaceSlug={data.workspace.slug} workspaceName={data.workspace.name}>
+    <StationFrame workspaceSlug={data.workspace.slug} workspaceName={data.workspace.name} isAdmin={data.is_admin}>
       <style>{`
         @keyframes ciScan{from{top:12%}to{top:84%}}
         .ci-line{animation:ciScan 2s ease-in-out infinite alternate}

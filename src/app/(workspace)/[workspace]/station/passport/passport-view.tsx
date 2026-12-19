@@ -74,7 +74,7 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
   }
 
   return (
-    <StationFrame workspaceSlug={data.workspace.slug} workspaceName={data.workspace.name}>
+    <StationFrame workspaceSlug={data.workspace.slug} workspaceName={data.workspace.name} isAdmin={data.is_admin}>
       <div className="p-5 sm:p-10" style={{ display: "flex", flexWrap: "wrap", gap: 40, alignItems: "flex-start" }}>
         {/* ---------- 左: 入力 ---------- */}
         <section aria-label="パスポートの登録" style={{ flex: "1 1 440px", minWidth: 0, display: "flex", flexDirection: "column", gap: 22 }}>

@@ -21,21 +21,25 @@
 - [x] qrcode パッケージ追加・運営向け入口QR（/station/checkin/qr、管理者のみ・印刷用）
 - [x] 権限テスト（外部者は全部不可・会員はトークン読めない/違うトークン不可/直接書き込み不可/kids を自分で選べない/他WSのラボを混ぜられない・anon 不可）
 - [ ] 要相談: 未ログインで QR を読むとログイン後にチェックイン画面へ戻らない（ログインが遷移先を保持しない）
-- [ ] 第4段階へ: kids 会員の名前を伏せる・DM 禁止（いまは kids を設定する手段が無いので実害なし）
+- [x] 第4段階で対応: kids 会員の名前を伏せる・DM 禁止
 
 ## 第3段階: ラボとチーム
 - [x] migration 20261219020000_station_labs.sql（launch_goal / lab_proposals / lab_proposal_supports / team_stories / create_lab_proposal / toggle_lab_support（目標到達でその場で打ち上げ）/ create_station_team / get_station_timeline）本番DB適用
 - [x] 打ち上げ申請 /station/launch・チームページ /station/team/[slug]（ミッションボード=tasks、決定事項からミッション化、光、取材候補、物語の表示）・年表 /station/timeline（成長の表・できごと・絞り込み・印刷）
 - [x] マップの部屋パネルに「このラボにチームをつくる」とチームページへのリンク
 - [x] 権限テスト（外部者は全部不可・未参加ラボにチーム不可・直接書き込み不可・物語は管理者のみ・提案は1人3つまで・打ち上げ後は取り消し不可・anon 不可）
-- [ ] 第4段階へ: team_stories の登録画面（管理画面）・launch_goal の変更画面
+- [x] 第4段階で対応: team_stories の登録画面・launch_goal の変更（運営管理画面）
 
 ## 第4段階: 外向けとキッズ
-- [ ] 公開ページ /p/[slug] + get_public_station
-- [ ] ステーション通信（Edge Function + cron + 確認配信）
-- [ ] キッズ（質問ポスト・スタンプ・承認・DM ブロック）
-- [ ] 運営管理画面 /station/admin
-- [ ] app-security-guardian で監査
+- [x] migration 20261219030000_station_public_kids.sql（公開設定・station_sponsors・get_public_station・station_newsletters/build・send・キッズ質問/スタンプ/承認/DMブロック・admin_set_member_type・rotate token・get_station_people でキッズを伏せる）＋ 20261219031000 cron（毎週金曜 9:00 JST）本番DB適用
+- [x] 公開ページ /p/[slug]（ログイン不要・公開オンの WS だけ。既定はオフ）
+- [x] ステーション通信（Edge Function station-newsletter・Haiku 5.5 でハイライト・確認して配信）
+- [x] キッズ（たんけんモード・質問ポスト・スタンプ8・スタッフ承認・大人の回答・DM ブロック・コミュニティで名前を伏せる）
+- [x] 運営管理画面 /station/admin（基本設定・キッズ見まもり・会員の種類・部屋の色・協賛企業・物語・通信・QR 作り直し）
+- [x] 宇宙 WS の全画面（チャット・サイドバー・タスク等）を宇宙の配色に（共通部品の色変数を差し替え。他WSは不変）
+- [x] app-security-guardian で監査 → ステーション内の P1/P2（キッズ情報の直接 SELECT・回答すり替え・非公開ルーム名・AI 回数・キッズの非公開チャンネル/DM化）は 20261219032000 で修正済み
+- [ ] 要相談（オーナー判断）: P0 既存 RLS の穴 = workspace_members に自分を owner で INSERT できる / channel_members_insert が true・channels UPDATE で is_dm 等を書き換えられる（全 WS に影響）
+- [ ] 最後に huddle-test を mie-space から外す
 
 ## レビュー
 ### 第1段階（2026-12-19）

@@ -15,6 +15,8 @@ export type StationPerson = {
   user_id: string;
   display_name: string | null;
   avatar_url: string | null;
+  // キッズ会員か（本人・管理者以外には名前と写真を伏せて返ってくる）
+  is_kid?: boolean;
   passport: StationPassport | null;
   checkin: { area: string | null; checked_in_at: string } | null;
 };
@@ -48,7 +50,7 @@ export function suggestMates(me: StationPerson | null, people: StationPerson[], 
   const mine = new Set(me?.passport?.lab_channel_ids ?? []);
   if (mine.size === 0) return [];
   return people
-    .filter((p) => p.user_id !== me?.user_id && p.passport)
+    .filter((p) => p.user_id !== me?.user_id && p.passport && !p.is_kid)
     .map((p) => ({ p, shared: (p.passport?.lab_channel_ids ?? []).filter((id) => mine.has(id)).length }))
     .filter((x) => x.shared > 0)
     .sort((a, b) => b.shared - a.shared)

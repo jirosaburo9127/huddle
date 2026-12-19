@@ -418,6 +418,11 @@ verify_jwt = false
 # 入るため JWT 検証を無効化し、関数側でトークンを検証する。
 verify_jwt = false
 
+[functions.station-newsletter]
+# ステーション通信の下書きづくり。pg_cron からは X-Mikan-Secret、運営管理画面からは
+# 管理者の JWT で呼ばれる。両方を関数側で検証するため JWT 検証は関数に任せる。
+verify_jwt = false
+
 # [experimental.pgdelta]
 # When enabled, pg-delta becomes the active engine for supported schema flows.
 # enabled = false

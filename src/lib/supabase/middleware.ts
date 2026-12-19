@@ -13,6 +13,8 @@ export async function updateSession(request: NextRequest) {
   const isInvitePage = request.nextUrl.pathname.startsWith("/invite");
   // 共有ダッシュボード（伴走マイスター向け）はログイン不要
   const isSharePage = request.nextUrl.pathname.startsWith("/share/");
+  // 宇宙ワークスペースの公開ページ（ログイン不要。返すのは集計値と公開設定の項目だけ）
+  const isPublicStationPage = request.nextUrl.pathname.startsWith("/p/");
   // LP / マーケティングページ
   const isMarketingPage = request.nextUrl.pathname === "/about";
   // UIモックページ（開発用）
@@ -29,7 +31,7 @@ export async function updateSession(request: NextRequest) {
   if (isStaticAsset) return supabaseResponse;
 
   // 認証不要ページではSupabaseクライアント生成もスキップして即座にレスポンス
-  if (isAuthPage || isInvitePage || isSharePage || isMarketingPage || isCalendarFeed || isMockPage) {
+  if (isAuthPage || isInvitePage || isSharePage || isPublicStationPage || isMarketingPage || isCalendarFeed || isMockPage) {
     return supabaseResponse;
   }
 
@@ -85,6 +87,7 @@ export async function updateSession(request: NextRequest) {
     "about",
     "share",
     "api",
+    "p",
   ]);
   const segments = request.nextUrl.pathname.split("/").filter(Boolean);
   if (segments.length > 0) {

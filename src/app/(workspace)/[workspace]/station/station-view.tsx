@@ -339,7 +339,7 @@ export function StationView({
             <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: hereCount > 0 ? C.here : C.faint }} />
             ビルに {hereCount}人
           </Link>
-          <StationNav workspaceSlug={data.workspace.slug} />
+          <StationNav workspaceSlug={data.workspace.slug} isAdmin={data.is_admin} />
           <div
             role="group"
             aria-label="表示の切り替え"

@@ -100,6 +100,8 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
     <PersonDetail
       person={selected}
       isMe={selected.user_id === currentUserId}
+      // キッズ会員とは DM できない（DB でも止めている）。キッズ本人もあいさつはできない
+      canGreet={!selected.is_kid && !me?.is_kid}
       labNames={(selected.passport?.lab_channel_ids ?? []).map((id) => labById.get(id)).filter((l) => !!l).map((l) => shortLabName(l.name))}
       buildingName={data.station.building_name}
       greeting={busyId === selected.user_id}
@@ -112,7 +114,7 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
   );
 
   return (
-    <StationFrame workspaceSlug={data.workspace.slug} workspaceName={data.workspace.name}>
+    <StationFrame workspaceSlug={data.workspace.slug} workspaceName={data.workspace.name} isAdmin={data.is_admin}>
       <style>{`
         .cm-tile{transition:opacity .3s ease,transform .2s ease}
         .cm-tile:active{transform:translate(-50%,-50%) scale(.94)}
@@ -300,6 +302,7 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
 function PersonDetail({
   person,
   isMe,
+  canGreet,
   labNames,
   buildingName,
   greeting,
@@ -311,6 +314,7 @@ function PersonDetail({
 }: {
   person: StationPerson;
   isMe: boolean;
+  canGreet: boolean;
   labNames: string[];
   buildingName: string;
   greeting: boolean;
@@ -355,10 +359,12 @@ function PersonDetail({
           <Link href={passportHref} style={{ ...primaryBig(false), display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>
             パスポートを編集する
           </Link>
-        ) : (
+        ) : canGreet ? (
           <button type="button" onClick={onGreet} disabled={greetDisabled} style={primaryBig(greetDisabled)}>
             {greeting ? "開いています…" : "あいさつする"}
           </button>
+        ) : (
+          <span style={{ flex: "1 1 auto", alignSelf: "center", fontSize: 13, color: C.muted, lineHeight: 1.6 }}>キッズ会員とのやりとりは、ひろばやキッズの質問ポストでお願いします。</span>
         )}
         <button type="button" onClick={onClose} style={{ ...ghost, minHeight: 50, borderRadius: 14 }}>閉じる</button>
       </div>

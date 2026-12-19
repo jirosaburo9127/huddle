@@ -44,28 +44,14 @@ export const getStationPeople = cache(async (workspaceSlug: string): Promise<Sta
 });
 
 // いまビルにいる人の数（チェックアウトしておらず、日本時間で今日チェックインした人）。
-// 判定は get_station_people と同じ。
+// 在館記録は本人と管理者しか直接読めないので、集計は RPC で行う（判定は get_station_people と同じ）。
 export async function getHereCount(workspaceId: string): Promise<number> {
   const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("station_checkins")
-    .select("id", { count: "exact", head: true })
-    .eq("workspace_id", workspaceId)
-    .is("checked_out_at", null)
-    .gte("checked_in_at", jstTodayStartIso());
+  const { data, error } = await supabase.rpc("get_station_here_count", { p_workspace_id: workspaceId });
   if (error) {
     throw new Error(`在館人数の読み込みに失敗しました: ${error.message}`);
   }
-  return count ?? 0;
-}
-
-// 日本時間の今日 0:00 を ISO 文字列で返す
-function jstTodayStartIso(): string {
-  const jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  const y = jst.getUTCFullYear();
-  const m = jst.getUTCMonth();
-  const d = jst.getUTCDate();
-  return new Date(Date.UTC(y, m, d) - 9 * 60 * 60 * 1000).toISOString();
+  return (data as number | null) ?? 0;
 }
 
 // 年表のデータ（部屋・打ち上げ・決定事項）。ステーション未設定の WS・非メンバーの場合は null。
