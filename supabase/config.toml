@@ -412,6 +412,12 @@ verify_jwt = false
 # 関数側でペイロード検証する。
 verify_jwt = false
 
+[functions.huddle-mcp]
+# Claude (Claude Duet / カスタムコネクタ) 向けの読み取り専用 MCP サーバー。
+# Authorization には Supabase の JWT ではなく独自トークン (HUDDLE_MCP_TOKEN) が
+# 入るため JWT 検証を無効化し、関数側でトークンを検証する。
+verify_jwt = false
+
 # [experimental.pgdelta]
 # When enabled, pg-delta becomes the active engine for supported schema flows.
 # enabled = false
