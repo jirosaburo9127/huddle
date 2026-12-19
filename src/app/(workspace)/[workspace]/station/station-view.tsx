@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useMobileNavStore } from "@/stores/mobile-nav-store";
 import { stripSystemEmoji } from "@/lib/system-post-icons";
@@ -50,6 +50,9 @@ type MessageRow = {
 
 type Panel = { kind: "room" } | { kind: "event"; eventId: string };
 
+// 入室演出の起点（押した惑星の画面上の位置と大きさ。リスト表示などから入るときは画面中央）
+type EntryOrigin = { x: number; y: number; size: number } | null;
+
 function one<T>(v: T | T[] | null | undefined): T | null {
   if (Array.isArray(v)) return v[0] ?? null;
   return v ?? null;
@@ -92,6 +95,67 @@ export function StationView({
   useEffect(() => setEvents(data.events), [data.events]);
 
   const selected = selectedId ? roomById.get(selectedId) ?? null : null;
+
+  // ---------- 入室（部屋の画面） ----------
+  // 部屋に入っている間は URL に ?room=<slug> を付ける。スマホの「戻る」でステーションへ戻れる
+  const searchParams = useSearchParams();
+  const roomParam = searchParams.get("room");
+  const openRoom = roomParam ? rooms.find((r) => r.slug === roomParam) ?? null : null;
+  const roomOpen = openRoom !== null;
+  const [entering, setEntering] = useState<{ room: StationRoom; origin: EntryOrigin } | null>(null);
+  // この画面で pushState したか（直接 ?room= で開いたときに history.back するとサイトの外へ出てしまうため）
+  const pushedRoomRef = useRef(false);
+
+  // ?room= で直接開いた・戻る/進むで部屋が変わったときに、選択中の部屋を URL に合わせる
+  useEffect(() => {
+    if (!openRoom) return;
+    setSelectedId(openRoom.channel_id);
+    setPanel({ kind: "room" });
+  }, [openRoom?.channel_id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const roomUrl = (room: StationRoom) => `${window.location.pathname}?room=${encodeURIComponent(room.slug)}`;
+
+  function enterRoom(id: string, origin: EntryOrigin) {
+    const room = roomById.get(id);
+    if (!room || entering) return;
+    setSelectedId(id);
+    setPanel({ kind: "room" });
+    setTab("chat");
+    if (roomOpen) {
+      // 部屋の中からチームへ移るときは演出なしで切り替える
+      window.history.replaceState(null, "", roomUrl(room));
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      arriveRoom(room);
+      return;
+    }
+    setEntering({ room, origin });
+  }
+
+  function arriveRoom(room: StationRoom) {
+    window.history.pushState(null, "", roomUrl(room));
+    pushedRoomRef.current = true;
+  }
+
+  function leaveRoom() {
+    if (pushedRoomRef.current) {
+      pushedRoomRef.current = false;
+      window.history.back();
+    } else {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }
+
+  // 部屋の画面は Esc でも出られる
+  useEffect(() => {
+    if (!roomOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") leaveRoom();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [roomOpen]);
 
   // ---------- マップの大きさに合わせて惑星を縮める（スマホ対応） ----------
   const mapRef = useRef<HTMLDivElement>(null);
@@ -269,10 +333,9 @@ export function StationView({
     }
   }
 
-  function pickRoom(id: string) {
-    setSelectedId(id);
-    setPanel({ kind: "room" });
-    scrollToPanelOnMobile();
+  // 部屋を選ぶ = 入室演出のあと部屋の画面へ
+  function pickRoom(id: string, origin: EntryOrigin = null) {
+    enterRoom(id, origin);
   }
 
   function openEvent(id: string) {
@@ -298,9 +361,21 @@ export function StationView({
         @keyframes stPulse{from{box-shadow:0 0 0 0 rgba(111,231,160,.55)}to{box-shadow:0 0 0 7px rgba(111,231,160,0)}}
         .st-live{animation:stPulse 1.8s ease-out infinite}
         .st-scroll::-webkit-scrollbar{width:6px}.st-scroll::-webkit-scrollbar-thumb{background:${C.lineStrong};border-radius:3px}
-        @media (prefers-reduced-motion: reduce){.st-live{animation:none}.st-orb{transition:none}}
+        @keyframes stRoomIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+        .st-room-open{animation:stRoomIn .35s ease-out;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+        @media (min-width:1024px){.st-room-open{padding-bottom:env(safe-area-inset-bottom)}}
+        @media (prefers-reduced-motion: reduce){.st-live{animation:none}.st-orb{transition:none}.st-room-open{animation:none}}
       `}</style>
       <StationGlobalStyle />
+      {entering && (
+        <RoomEntry
+          key={entering.room.channel_id}
+          room={entering.room}
+          origin={entering.origin}
+          onArrive={() => arriveRoom(entering.room)}
+          onDone={() => setEntering(null)}
+        />
+      )}
 
       <div style={{ minHeight: "100%", display: "flex", flexDirection: "column" }}>
         {/* ---------- ヘッダー ---------- */}
@@ -386,7 +461,7 @@ export function StationView({
                       size={Math.round(planetSize(r, pos.isCenter) * mapScale)}
                       selected={r.channel_id === selectedId && panel.kind === "room"}
                       compact={mapScale < 0.75}
-                      onPick={() => pickRoom(r.channel_id)}
+                      onPick={(origin) => pickRoom(r.channel_id, origin)}
                     />
                   );
                 })}
@@ -485,14 +560,35 @@ export function StationView({
           {/* ---------- 右: 部屋のチャット / 予定の詳細 ---------- */}
           <aside
             ref={asideRef}
-            aria-label="部屋のチャット"
-            style={{
-              flex: "1 1 380px", maxWidth: "100%", minWidth: 0, boxSizing: "border-box",
-              borderLeft: `1px solid ${C.line}`, background: C.panel, display: "flex", flexDirection: "column",
-              minHeight: 520,
-            }}
+            aria-label={roomOpen && selected ? `${selected.name}の部屋` : "部屋のチャット"}
+            className={roomOpen ? "st-room-open" : undefined}
+            style={
+              roomOpen
+                ? {
+                    // 入室中は部屋の画面として全面に出す（PC では中央 880px に寄せる）。
+                    // 下の余白は .st-room-open で指定（スマホは下部タブの高さぶん空ける）
+                    position: "fixed", inset: 0, zIndex: 60, boxSizing: "border-box",
+                    background: C.panel, display: "flex", flexDirection: "column",
+                    paddingTop: "env(safe-area-inset-top)",
+                    paddingLeft: "max(0px, calc((100vw - 880px) / 2))", paddingRight: "max(0px, calc((100vw - 880px) / 2))",
+                  }
+                : {
+                    flex: "1 1 380px", maxWidth: "100%", minWidth: 0, boxSizing: "border-box",
+                    borderLeft: `1px solid ${C.line}`, background: C.panel, display: "flex", flexDirection: "column",
+                    minHeight: 520,
+                  }
+            }
           >
-            {panel.kind === "event" && selectedEvent ? (
+            {roomOpen && selected && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: `1px solid ${C.line}` }}>
+                <button type="button" onClick={leaveRoom} style={ghostBtn}>← ステーションに戻る</button>
+                <span style={{ marginLeft: "auto", fontFamily: STATION_MONO, fontSize: 13, letterSpacing: "0.14em", color: C.sub }}>
+                  IN ROOM
+                </span>
+                <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", background: selected.color, boxShadow: `0 0 12px ${selected.color}` }} />
+              </div>
+            )}
+            {!roomOpen && panel.kind === "event" && selectedEvent ? (
               <EventPanel
                 event={selectedEvent}
                 roomName={roomName(selectedEvent.channel_id)}
@@ -568,7 +664,7 @@ export function StationView({
                   </div>
                 ) : tab === "chat" ? (
                   <>
-                    <div ref={chatScrollRef} className="st-scroll" style={{ flexGrow: 1, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", maxHeight: "60vh" }}>
+                    <div ref={chatScrollRef} className="st-scroll" style={{ flexGrow: 1, minHeight: 0, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", maxHeight: roomOpen ? undefined : "60vh" }}>
                       {messagesLoading && messages.length === 0 && <p style={{ margin: 0, color: C.muted, fontSize: 14 }}>読み込み中…</p>}
                       {messagesError && <p role="alert" style={{ margin: 0, color: "#FF9B9B", fontSize: 14 }}>{messagesError}</p>}
                       {!messagesLoading && !messagesError && messages.length === 0 && (
@@ -649,10 +745,101 @@ export function StationView({
 
 // ---------------- 部品 ----------------
 
+/**
+ * 入室演出（約1.2秒）: 押した惑星が画面いっぱいに広がる → 「入室します」とドッキングのバー → 部屋の画面へ
+ * 文字は暗い幕の上に出す（惑星の色の上に直接文字を置くと読みにくいため）
+ */
+function RoomEntry({
+  room, origin, onArrive, onDone,
+}: {
+  room: StationRoom; origin: EntryOrigin; onArrive: () => void; onDone: () => void;
+}) {
+  const [phase, setPhase] = useState<"zoom" | "dock" | "out">("zoom");
+  // タイマーは最初の1回だけ張る。コールバックは最新を ref で持つ
+  const cb = useRef({ onArrive, onDone });
+  useEffect(() => {
+    cb.current = { onArrive, onDone };
+  });
+  useEffect(() => {
+    const t1 = window.setTimeout(() => setPhase("dock"), 420);
+    const t2 = window.setTimeout(() => {
+      cb.current.onArrive();
+      setPhase("out");
+    }, 1250);
+    const t3 = window.setTimeout(() => cb.current.onDone(), 1550);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
+  }, []);
+
+  const vw = typeof window === "undefined" ? 1440 : window.innerWidth;
+  const vh = typeof window === "undefined" ? 900 : window.innerHeight;
+  const o = origin ?? { x: vw / 2, y: vh / 2, size: 80 };
+  const size = Math.max(24, o.size);
+  // 円が画面の四隅まで届く倍率
+  const far = Math.max(Math.hypot(o.x, o.y), Math.hypot(vw - o.x, o.y), Math.hypot(o.x, vh - o.y), Math.hypot(vw - o.x, vh - o.y));
+  const scale = Math.ceil((far * 2) / size) + 1;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        position: "fixed", inset: 0, zIndex: 70, overflow: "hidden", pointerEvents: "auto",
+        opacity: phase === "out" ? 0 : 1, transition: "opacity .3s ease",
+      }}
+    >
+      <style>{`
+        @keyframes stEntryZoom{from{transform:scale(1)}to{transform:scale(${scale})}}
+        @keyframes stEntryDock{from{width:0}to{width:100%}}
+        @keyframes stEntryFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+        @keyframes stEntrySpin{to{transform:rotate(360deg)}}
+      `}</style>
+      {/* 押した惑星が広がる */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute", left: o.x - size / 2, top: o.y - size / 2, width: size, height: size, borderRadius: "50%",
+          background: room.color, animation: "stEntryZoom .5s cubic-bezier(.55,0,.35,1) forwards",
+        }}
+      />
+      {/* 暗い幕＋文字 */}
+      <div
+        style={{
+          position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14,
+          background: "rgba(7, 11, 24, 0.78)", opacity: phase === "zoom" ? 0 : 1, transition: "opacity .25s ease",
+          padding: 24, textAlign: "center",
+        }}
+      >
+        {phase !== "zoom" && (
+          <>
+            <span aria-hidden="true" style={{ position: "relative", width: 72, height: 72, animation: "stEntryFade .3s ease-out" }}>
+              <span style={{ position: "absolute", inset: 14, borderRadius: "50%", background: room.color, boxShadow: `0 0 28px ${room.color}` }} />
+              <span style={{ position: "absolute", inset: 0, borderRadius: "50%", border: `2px dashed ${C.faint}`, animation: "stEntrySpin 2.4s linear infinite" }} />
+            </span>
+            <span style={{ fontFamily: STATION_MONO, fontSize: 13, letterSpacing: "0.2em", color: C.accentText, animation: "stEntryFade .3s ease-out" }}>
+              DOCKING
+            </span>
+            <span style={{ fontSize: 22, fontWeight: 700, color: C.text, lineHeight: 1.4, maxWidth: 520, animation: "stEntryFade .35s ease-out" }}>
+              {room.name}
+            </span>
+            <span style={{ fontSize: 15, color: C.sub, animation: "stEntryFade .4s ease-out" }}>に入室します</span>
+            <span aria-hidden="true" style={{ width: 220, height: 6, borderRadius: 3, background: C.line, overflow: "hidden", marginTop: 4 }}>
+              <span style={{ display: "block", height: "100%", borderRadius: 3, background: room.color, animation: "stEntryDock .75s linear forwards" }} />
+            </span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function PlanetButton({
   room, x, y, size, selected, compact, onPick,
 }: {
-  room: StationRoom; x: number; y: number; size: number; selected: boolean; compact: boolean; onPick: () => void;
+  room: StationRoom; x: number; y: number; size: number; selected: boolean; compact: boolean; onPick: (origin: EntryOrigin) => void;
 }) {
   const teams = room.role === "lab" ? room.team_count : 0;
   const hasRing = teams >= 2;
@@ -660,7 +847,10 @@ function PlanetButton({
     <button
       type="button"
       className="st-planet"
-      onClick={onPick}
+      onClick={(e) => {
+        const orb = e.currentTarget.querySelector(".st-orb")?.getBoundingClientRect();
+        onPick(orb ? { x: orb.left + orb.width / 2, y: orb.top + orb.height / 2, size: orb.width } : null);
+      }}
       aria-label={`${room.name}（${room.member_count}人）を開く`}
       aria-pressed={selected}
       style={{
