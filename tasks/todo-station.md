@@ -48,3 +48,4 @@
 - 「あいさつする」は create-dm-modal と同じ手順を src/lib/station/open-dm.ts に切り出して使用（モーダル側は触っていない）。
 - 落とし穴: React Compiler の lint（preserve-manual-memoization）で useMemo の依存が弾かれる → 手動 useMemo を外して解決。
 - 落とし穴: スマホのボトムシートは下タブ（z-55）に隠れる → シートを bottom: 56px+safe-area に置く。
+- 2026-12-19 オーナー指摘「見辛い」→ 原因は文字。ドット字体をやめ標準ゴシックに、文字を一段ずつ大きく（最小12px）、薄い文字を明るく。等幅は英字の飾り（ロゴ・SPACE PASSPORT・会員番号）だけ。

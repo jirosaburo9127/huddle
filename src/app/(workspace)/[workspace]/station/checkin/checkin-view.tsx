@@ -85,7 +85,7 @@ export function CheckinView({
             >
               <CheckIcon />
               <span style={{ fontSize: 19 }}>チェックインしています</span>
-              <span style={{ fontSize: 13, color: C.accentPale }}>
+              <span style={{ fontSize: 14, color: C.accentPale }}>
                 {formatCheckinAt(me.checkin.checked_in_at)}　{me.checkin.area ?? data.station.building_name}
               </span>
             </div>
@@ -93,7 +93,7 @@ export function CheckinView({
               <PersonAvatar person={me} size={48} color={C.accent} />
               <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                 <span style={{ fontSize: 15 }}>{displayNameOf(me)}</span>
-                <span style={{ fontSize: 12, color: C.muted }}>
+                <span style={{ fontSize: 13, color: C.muted }}>
                   {me.passport ? `宇宙パスポート No. ${passportNo(me.passport.member_no)}` : (
                     <Link href={`/${data.workspace.slug}/station/passport`} style={{ color: C.accentText }}>宇宙パスポートをつくる</Link>
                   )}
@@ -123,18 +123,18 @@ export function CheckinView({
               ビルの入口にあるQRコードを<br />スマホのカメラで読み取ってください
             </p>
             <ScanFrame />
-            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.7, color: C.faint, textAlign: "center" }}>
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: C.faint, textAlign: "center" }}>
               チェックインすると、コミュニティで「いまビルにいる人」として表示されます。帰るときはチェックアウトしてください。日付が変わると自動で外れます。
             </p>
           </div>
         )}
 
-        {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: C.danger }}>{error}</p>}
+        {error && <p role="alert" style={{ margin: 0, fontSize: 14, color: C.danger }}>{error}</p>}
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <h2 style={{ margin: 0, fontSize: 15 }}>いまビルにいる人（{here.length}人）</h2>
           {others.length === 0 && (
-            <p style={{ margin: 0, fontSize: 13, color: C.faint }}>{checkedIn ? "ほかにはまだ誰もいません。" : "いまビルにいる人はいません。"}</p>
+            <p style={{ margin: 0, fontSize: 14, color: C.faint }}>{checkedIn ? "ほかにはまだ誰もいません。" : "いまビルにいる人はいません。"}</p>
           )}
           {others.map((p) => {
             const t = memberTypeOf(p.passport?.member_type);
@@ -143,7 +143,7 @@ export function CheckinView({
                 <PersonAvatar person={p} size={36} color={t?.color ?? C.lineBright} />
                 <div style={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                   <span style={{ fontSize: 14 }}>{displayNameOf(p)}</span>
-                  <span style={{ fontSize: 12, color: C.muted }}>{p.checkin?.area ?? data.station.building_name}</span>
+                  <span style={{ fontSize: 13, color: C.muted }}>{p.checkin?.area ?? data.station.building_name}</span>
                 </div>
               </div>
             );
@@ -157,7 +157,7 @@ export function CheckinView({
         )}
 
         {data.is_admin && (
-          <Link href={`${base}/qr`} style={{ alignSelf: "center", fontSize: 13, color: C.accentText, textDecoration: "none" }}>
+          <Link href={`${base}/qr`} style={{ alignSelf: "center", fontSize: 14, color: C.accentText, textDecoration: "none" }}>
             運営向け：入口に貼るQRコードを表示する →
           </Link>
         )}

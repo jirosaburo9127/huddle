@@ -179,7 +179,7 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
                   <span
                     style={{
                       maxWidth: Math.round(92 * scale), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                      padding: "2px 7px", borderRadius: 6, fontSize: 10,
+                      padding: "2px 7px", borderRadius: 6, fontSize: 12,
                       ...(status ? { background: C.accent, color: C.accentInk } : { background: C.lineStrong, color: "#DCE3F5" }),
                     }}
                   >
@@ -202,7 +202,7 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
                   onClick={() => (me.passport ? setEditingStatus(true) : router.push(`/${data.workspace.slug}/station/passport`))}
                   style={{
                     maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", padding: "3px 10px",
-                    borderRadius: 999, border: "none", background: C.accent, color: C.accentInk, fontSize: 11, fontFamily: "inherit", cursor: "pointer",
+                    borderRadius: 999, border: "none", background: C.accent, color: C.accentInk, fontSize: 12, fontFamily: "inherit", cursor: "pointer",
                   }}
                 >
                   {me.passport ? me.passport.status_message || "ひとことを書く" : "パスポートをつくる"}
@@ -211,7 +211,7 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
                   <PersonAvatar person={me} size={Math.round(72 * scale)} color={C.accent} rounded="tile" glow />
                 </button>
                 {me.checkin && (
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, background: C.text, color: C.ink, fontSize: 11 }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, background: C.text, color: C.ink, fontSize: 12 }}>
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: C.here }} />
                     ビルにいます
                   </span>
@@ -220,13 +220,13 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
             )}
           </div>
 
-          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.7, color: C.faint }}>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: C.faint }}>
             内側から「いまビルにいる人」「興味のあるラボが同じ人」「そのほかの会員」の順に並んでいます。オレンジの人は「いまのひとこと」を出しています。
           </p>
 
           {editingStatus && (
             <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 16, borderRadius: 16, background: C.passport, border: `1px solid ${C.lineBright}` }}>
-              <label htmlFor="cm-status" style={{ fontSize: 13, color: C.sub }}>いまのひとこと（40文字まで）</label>
+              <label htmlFor="cm-status" style={{ fontSize: 14, color: C.sub }}>いまのひとこと（40文字まで）</label>
               <input
                 id="cm-status" className="st-input" value={statusDraft} maxLength={40} autoFocus placeholder="例：試食会の準備中！"
                 onChange={(e) => setStatusDraft(e.target.value)}
@@ -237,7 +237,7 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
                 <button type="button" onClick={saveStatus} disabled={statusBusy} style={primarySmall(statusBusy)}>{statusBusy ? "保存しています…" : "保存する"}</button>
                 <button type="button" onClick={() => { setEditingStatus(false); setStatusError(null); }} style={ghost}>やめる</button>
               </div>
-              {statusError && <p role="alert" style={{ margin: 0, fontSize: 13, color: C.danger }}>{statusError}</p>}
+              {statusError && <p role="alert" style={{ margin: 0, fontSize: 14, color: C.danger }}>{statusError}</p>}
             </div>
           )}
         </section>
@@ -247,7 +247,7 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
           <div className="hidden lg:block">{detail}</div>
           <h2 style={{ margin: 0, fontSize: 15 }}>
             {filter === "all" ? "全員" : chips.find((c) => c.key === filter)?.label}（{data.people.filter(matches).length}人）
-            {overflow.length > 0 && <span style={{ marginLeft: 8, fontSize: 12, color: C.faint }}>マップに入りきらない{overflow.length}人もここに出ています</span>}
+            {overflow.length > 0 && <span style={{ marginLeft: 8, fontSize: 13, color: C.faint }}>マップに入りきらない{overflow.length}人もここに出ています</span>}
           </h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {data.people.filter(matches).map((p) => {
@@ -270,9 +270,9 @@ export function CommunityView({ data, currentUserId }: { data: StationPeopleData
                   <span style={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                     <span style={{ fontSize: 14 }}>
                       {displayNameOf(p)}
-                      {p.user_id === currentUserId && <span style={{ color: C.muted, fontSize: 12 }}>（あなた）</span>}
+                      {p.user_id === currentUserId && <span style={{ color: C.muted, fontSize: 13 }}>（あなた）</span>}
                     </span>
-                    <span style={{ fontSize: 12, color: C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <span style={{ fontSize: 13, color: C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {[t ? `${t.label}会員` : "パスポート未発行", p.passport?.org, p.checkin ? p.checkin.area ?? "ビルにいます" : null].filter(Boolean).join("・")}
                     </span>
                   </span>
@@ -332,8 +332,8 @@ function PersonDetail({
         <PersonAvatar person={person} size={64} color={t?.color ?? C.lineBright} rounded="tile" />
         <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 18 }}>{displayNameOf(person)}</span>
-          {pp?.org && <span style={{ fontSize: 12, color: C.sub }}>{pp.org}</span>}
-          {pp ? <MemberTypeBadge type={pp.member_type} size="sm" /> : <span style={{ fontSize: 12, color: C.faint }}>パスポート未発行</span>}
+          {pp?.org && <span style={{ fontSize: 13, color: C.sub }}>{pp.org}</span>}
+          {pp ? <MemberTypeBadge type={pp.member_type} size="sm" /> : <span style={{ fontSize: 13, color: C.faint }}>パスポート未発行</span>}
         </div>
       </div>
       {pp?.status_message && (
@@ -342,14 +342,14 @@ function PersonDetail({
         </div>
       )}
       {person.checkin && (
-        <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.sub }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, color: C.sub }}>
           <span style={{ width: 8, height: 8, borderRadius: "50%", background: C.here }} />
           いま{person.checkin.area ?? buildingName}にいます
         </span>
       )}
-      {labNames.length > 0 && <span style={{ fontSize: 13, color: C.sub }}>興味のあるラボ：{labNames.join("・")}</span>}
-      {pp?.skill && <span style={{ fontSize: 13, color: C.sub, overflowWrap: "anywhere" }}>得意なこと：{pp.skill}</span>}
-      {pp?.dream && <span style={{ fontSize: 13, color: C.sub, lineHeight: 1.7, overflowWrap: "anywhere" }}>宇宙でやってみたいこと：{pp.dream}</span>}
+      {labNames.length > 0 && <span style={{ fontSize: 14, color: C.sub }}>興味のあるラボ：{labNames.join("・")}</span>}
+      {pp?.skill && <span style={{ fontSize: 14, color: C.sub, overflowWrap: "anywhere" }}>得意なこと：{pp.skill}</span>}
+      {pp?.dream && <span style={{ fontSize: 14, color: C.sub, lineHeight: 1.7, overflowWrap: "anywhere" }}>宇宙でやってみたいこと：{pp.dream}</span>}
       <div style={{ display: "flex", gap: 10 }}>
         {isMe ? (
           <Link href={passportHref} style={{ ...primaryBig(false), display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>
@@ -362,7 +362,7 @@ function PersonDetail({
         )}
         <button type="button" onClick={onClose} style={{ ...ghost, minHeight: 50, borderRadius: 14 }}>閉じる</button>
       </div>
-      {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: C.danger }}>{error}</p>}
+      {error && <p role="alert" style={{ margin: 0, fontSize: 14, color: C.danger }}>{error}</p>}
     </section>
   );
 }
@@ -373,9 +373,9 @@ function Counter({ value, label, dot = false }: { value: number; label: string; 
       <span style={{ fontSize: 22, lineHeight: 1.1, display: "flex", alignItems: "center", gap: 6 }}>
         {dot && <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: C.here }} />}
         {value}
-        <span style={{ fontSize: 12, color: C.muted }}>人</span>
+        <span style={{ fontSize: 13, color: C.muted }}>人</span>
       </span>
-      <span style={{ fontSize: 11, color: C.muted }}>{label}</span>
+      <span style={{ fontSize: 12, color: C.muted }}>{label}</span>
     </div>
   );
 }

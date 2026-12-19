@@ -10,7 +10,7 @@ import {
   suggestMates,
   type StationPeopleData,
 } from "@/lib/station/people";
-import { C, MEMBER_TYPES, memberTypeOf, type MemberType } from "@/lib/station/theme";
+import { C, MEMBER_TYPES, STATION_MONO, memberTypeOf, type MemberType } from "@/lib/station/theme";
 import { StationFrame } from "../station-chrome";
 import { MemberTypeBadge, PersonAvatar, useGreet } from "../station-people-ui";
 
@@ -79,7 +79,7 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
         {/* ---------- 左: 入力 ---------- */}
         <section aria-label="パスポートの登録" style={{ flex: "1 1 440px", minWidth: 0, display: "flex", flexDirection: "column", gap: 22 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <span style={{ color: C.accentText, fontSize: 13, letterSpacing: "0.12em" }}>SPACE PASSPORT</span>
+            <span style={{ color: C.accentText, fontSize: 14, letterSpacing: "0.12em", fontFamily: STATION_MONO }}>SPACE PASSPORT</span>
             <h1 style={{ margin: 0, fontSize: 30, lineHeight: 1.3 }}>{issued ? "宇宙パスポート" : "宇宙パスポートをつくる"}</h1>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.8, color: C.sub }}>
               あなたのことを教えてください。入力した内容がそのままパスポートになり、ラボやチームの仲間探しに使われます。
@@ -111,7 +111,7 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
                 );
               })}
             </div>
-            <span style={{ fontSize: 12, color: C.faint, lineHeight: 1.6 }}>
+            <span style={{ fontSize: 13, color: C.faint, lineHeight: 1.6 }}>
               {issued ? "会員の種類を変えたいときは運営に伝えてください。" : "キッズ会員は運営が登録します。会員の種類は発行したあとは運営だけが変えられます。"}
             </span>
           </div>
@@ -147,7 +147,7 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
                   </button>
                 );
               })}
-              {data.labs.length === 0 && <span style={{ fontSize: 13, color: C.faint }}>まだラボがありません</span>}
+              {data.labs.length === 0 && <span style={{ fontSize: 14, color: C.faint }}>まだラボがありません</span>}
             </div>
           </div>
 
@@ -162,9 +162,9 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
             <button type="button" onClick={save} disabled={saving} style={primary(saving)}>
               {saving ? "保存しています…" : issued ? "パスポートを更新する" : "パスポートを発行する"}
             </button>
-            {savedMsg && !error && <span role="status" style={{ fontSize: 13, color: C.done }}>{savedMsg}</span>}
+            {savedMsg && !error && <span role="status" style={{ fontSize: 14, color: C.done }}>{savedMsg}</span>}
           </div>
-          {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: C.danger }}>{error}</p>}
+          {error && <p role="alert" style={{ margin: 0, fontSize: 14, color: C.danger }}>{error}</p>}
         </section>
 
         {/* ---------- 右: できあがるパスポート ---------- */}
@@ -177,10 +177,10 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <span style={{ color: C.accentText, fontSize: 12, letterSpacing: "0.16em" }}>{data.station.title}</span>
+                <span style={{ color: C.accentText, fontSize: 13, letterSpacing: "0.16em", fontFamily: STATION_MONO }}>{data.station.title}</span>
                 <span style={{ fontSize: 22 }}>宇宙パスポート</span>
               </div>
-              <span style={{ fontSize: 13, color: C.muted }}>{issued ? `No. ${passportNo(passport.member_no)}` : "No. ――――"}</span>
+              <span style={{ fontSize: 14, color: C.muted, fontFamily: STATION_MONO }}>{issued ? `No. ${passportNo(passport.member_no)}` : "No. ――――"}</span>
             </div>
             <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
               {me && <PersonAvatar person={me} size={96} color={C.accent} />}
@@ -194,26 +194,26 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
               style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, paddingTop: 18, borderTop: `1px dashed ${C.lineBright}` }}
             >
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <span style={{ fontSize: 12, color: C.muted }}>得意なこと</span>
+                <span style={{ fontSize: 13, color: C.muted }}>得意なこと</span>
                 <span style={{ fontSize: 15, lineHeight: 1.6, overflowWrap: "anywhere" }}>{skill.trim() || "―"}</span>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <span style={{ fontSize: 12, color: C.muted }}>興味のあるラボ</span>
+                <span style={{ fontSize: 13, color: C.muted }}>興味のあるラボ</span>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {myLabs.length ? (
                     myLabs.map((l) => (
-                      <span key={l.channel_id} style={{ padding: "3px 10px", borderRadius: 999, fontSize: 12, color: C.ink, background: l.color }}>
+                      <span key={l.channel_id} style={{ padding: "3px 10px", borderRadius: 999, fontSize: 13, color: C.ink, background: l.color }}>
                         {shortLabName(l.name)}
                       </span>
                     ))
                   ) : (
-                    <span style={{ padding: "3px 10px", borderRadius: 999, fontSize: 12, color: C.text, background: C.lineBright }}>まだ選んでいません</span>
+                    <span style={{ padding: "3px 10px", borderRadius: 999, fontSize: 13, color: C.text, background: C.lineBright }}>まだ選んでいません</span>
                   )}
                 </div>
               </div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span style={{ fontSize: 12, color: C.muted }}>宇宙でやってみたいこと</span>
+              <span style={{ fontSize: 13, color: C.muted }}>宇宙でやってみたいこと</span>
               <span style={{ fontSize: 16, lineHeight: 1.7, overflowWrap: "anywhere" }}>{dream.trim() || "ここに、宇宙でやってみたいことが入ります"}</span>
             </div>
             {issued && (
@@ -233,7 +233,7 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <h2 style={{ margin: 0, fontSize: 17 }}>あなたに合いそうな仲間</h2>
               {mates.length === 0 && (
-                <p style={{ margin: 0, fontSize: 13, color: C.faint, lineHeight: 1.7 }}>
+                <p style={{ margin: 0, fontSize: 14, color: C.faint, lineHeight: 1.7 }}>
                   興味のあるラボが同じ人がパスポートをつくると、ここに出てきます。
                 </p>
               )}
@@ -249,9 +249,9 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
                     <div style={{ flex: "1 1 200px", minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                       <span style={{ fontSize: 15 }}>
                         {displayNameOf(p)}
-                        {p.passport?.org && <span style={{ color: C.muted, fontSize: 13 }}>　{p.passport.org}</span>}
+                        {p.passport?.org && <span style={{ color: C.muted, fontSize: 14 }}>　{p.passport.org}</span>}
                       </span>
-                      <span style={{ fontSize: 13, color: C.sub, overflowWrap: "anywhere" }}>{why}</span>
+                      <span style={{ fontSize: 14, color: C.sub, overflowWrap: "anywhere" }}>{why}</span>
                     </div>
                     <button type="button" onClick={() => greet(p.user_id)} disabled={busyId !== null} style={ghost}>
                       {busyId === p.user_id ? "開いています…" : "あいさつする"}
@@ -259,7 +259,7 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
                   </div>
                 );
               })}
-              {greetError && <p role="alert" style={{ margin: 0, fontSize: 13, color: C.danger }}>{greetError}</p>}
+              {greetError && <p role="alert" style={{ margin: 0, fontSize: 14, color: C.danger }}>{greetError}</p>}
             </div>
           )}
         </section>
@@ -273,14 +273,14 @@ function Field({ label, htmlFor, count, max, children }: { label: string; htmlFo
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
         <label htmlFor={htmlFor} style={labelStyle}>{label}</label>
-        <span style={{ fontSize: 11, color: count >= max ? C.accentText : C.faint }}>{count}/{max}</span>
+        <span style={{ fontSize: 12, color: count >= max ? C.accentText : C.faint }}>{count}/{max}</span>
       </div>
       {children}
     </div>
   );
 }
 
-const labelStyle: CSSProperties = { fontSize: 13, color: C.sub };
+const labelStyle: CSSProperties = { fontSize: 14, color: C.sub };
 
 const inputStyle: CSSProperties = {
   height: 46, boxSizing: "border-box", borderRadius: 12, border: `1px solid ${C.lineStrong}`, background: C.input,
@@ -289,7 +289,7 @@ const inputStyle: CSSProperties = {
 
 const ghost: CSSProperties = {
   minHeight: 40, padding: "0 16px", borderRadius: 999, border: `1px solid ${C.lineStrong}`, background: "transparent",
-  color: C.text, fontSize: 13, fontFamily: "inherit", cursor: "pointer",
+  color: C.text, fontSize: 14, fontFamily: "inherit", cursor: "pointer",
 };
 
 function choice(on: boolean, color: string): CSSProperties {

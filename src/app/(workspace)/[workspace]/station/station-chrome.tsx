@@ -4,8 +4,8 @@ import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMobileNavStore } from "@/stores/mobile-nav-store";
-import { stationDot, stationMono } from "@/lib/station/fonts";
-import { C, STATION_FONT_FAMILY } from "@/lib/station/theme";
+import { stationMono } from "@/lib/station/fonts";
+import { C, STATION_MONO } from "@/lib/station/theme";
 
 // ステーション画面どうしを行き来するリンク
 const NAV = [
@@ -37,7 +37,7 @@ export function StationNav({ workspaceSlug }: { workspaceSlug: string }) {
             href={`/${workspaceSlug}/station${n.key ? `/${n.key}` : ""}`}
             aria-current={on ? "page" : undefined}
             style={{
-              flex: "0 0 auto", display: "inline-flex", alignItems: "center", minHeight: 36, padding: "0 10px",
+              flex: "0 0 auto", display: "inline-flex", alignItems: "center", minHeight: 36, padding: "0 9px",
               borderRadius: 10, fontSize: 13, textDecoration: "none", whiteSpace: "nowrap",
               color: on ? C.text : C.muted, background: on ? "#1C2547" : "transparent",
               border: `1px solid ${on ? C.lineBright : "transparent"}`,
@@ -69,8 +69,8 @@ export function StationFrame({
 
   return (
     <div
-      className={`${stationMono.variable} ${stationDot.variable} h-full overflow-y-auto`}
-      style={{ background: C.bg, color: C.text, fontFamily: STATION_FONT_FAMILY }}
+      className={`${stationMono.variable} h-full overflow-y-auto`}
+      style={{ background: C.bg, color: C.text }}
     >
       <StationGlobalStyle />
       <div style={{ minHeight: "100%", display: "flex", flexDirection: "column" }}>
@@ -79,8 +79,8 @@ export function StationFrame({
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
             <StationLogo />
-            <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: "0.02em" }}>Huddle</span>
-            <span style={{ color: "#5A6690" }}>/</span>
+            <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: "0.02em", fontFamily: STATION_MONO }}>Huddle</span>
+            <span style={{ color: "#7A86B0" }}>/</span>
             <span style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{workspaceName}</span>
           </div>
           <div style={{ flexGrow: 1 }} />
@@ -96,7 +96,7 @@ export function StationFrame({
 export function StationGlobalStyle() {
   return (
     <style>{`
-      .st-input::placeholder{color:#6B7699}
+      .st-input::placeholder{color:#8C97B8}
       .st-input:focus{outline:2px solid ${C.accent};outline-offset:1px}
       .st-noscrollbar{scrollbar-width:none}.st-noscrollbar::-webkit-scrollbar{display:none}
     `}</style>

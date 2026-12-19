@@ -20,9 +20,9 @@ import {
   type StationMapData,
   type StationRoom,
 } from "@/lib/station/map";
-import { stationDot, stationMono } from "@/lib/station/fonts";
+import { stationMono } from "@/lib/station/fonts";
 
-import { C } from "@/lib/station/theme";
+import { C, STATION_MONO } from "@/lib/station/theme";
 import { StationLogo, StationNav, StationGlobalStyle } from "./station-chrome";
 
 const ROOM_MESSAGE_LIMIT = 30;
@@ -286,12 +286,11 @@ export function StationView({
   const roomIdeas = selected ? data.ideas.filter((i) => i.channel_id === selected.channel_id) : [];
   const roomDecisions = selected ? data.decisions.filter((d) => d.channel_id === selected.channel_id) : [];
   const missionLog = data.decisions.slice(0, 5);
-  const fontFamily = `var(--font-station-mono), var(--font-station-dot), monospace`;
 
   return (
     <div
-      className={`${stationMono.variable} ${stationDot.variable} h-full overflow-y-auto`}
-      style={{ background: C.bg, color: C.text, fontFamily }}
+      className={`${stationMono.variable} h-full overflow-y-auto`}
+      style={{ background: C.bg, color: C.text }}
     >
       <style>{`
         .st-planet:hover .st-orb{transform:scale(1.06)}
@@ -322,8 +321,8 @@ export function StationView({
           </button>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
             <StationLogo />
-            <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: "0.02em" }}>Huddle</span>
-            <span style={{ color: "#5A6690" }}>/</span>
+            <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: "0.02em", fontFamily: STATION_MONO }}>Huddle</span>
+            <span style={{ color: "#7A86B0" }}>/</span>
             <span style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {data.workspace.name}
             </span>
@@ -334,7 +333,7 @@ export function StationView({
             aria-label={`いまビルにいる人 ${hereCount}人`}
             style={{
               display: "inline-flex", alignItems: "center", gap: 8, minHeight: 36, padding: "0 12px", borderRadius: 999,
-              border: `1px solid ${C.lineStrong}`, color: C.sub, fontSize: 13, textDecoration: "none", whiteSpace: "nowrap",
+              border: `1px solid ${C.lineStrong}`, color: C.sub, fontSize: 14, textDecoration: "none", whiteSpace: "nowrap",
             }}
           >
             <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: hereCount > 0 ? C.here : C.faint }} />
@@ -411,7 +410,7 @@ export function StationView({
                       <span
                         className="hidden sm:inline"
                         style={{
-                          padding: "4px 10px", borderRadius: 999, fontSize: 12, whiteSpace: "nowrap", color: C.text,
+                          padding: "4px 10px", borderRadius: 999, fontSize: 13, whiteSpace: "nowrap", color: C.text,
                           background: "rgba(7, 11, 24, 0.85)", border: `1px solid ${active ? C.accent : C.lineStrong}`,
                           maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis",
                         }}
@@ -424,7 +423,7 @@ export function StationView({
               </div>
             ) : (
               <div style={{ borderRadius: 20, background: C.map, border: `1px solid ${C.line}`, overflow: "hidden" }}>
-                <div style={{ padding: "14px 18px", fontSize: 13, color: C.muted, borderBottom: `1px solid ${C.line}` }}>
+                <div style={{ padding: "14px 18px", fontSize: 14, color: C.muted, borderBottom: `1px solid ${C.line}` }}>
                   いつものHuddleのチャンネル一覧（中身は同じです）
                 </div>
                 {rooms.map((r) => {
@@ -449,7 +448,7 @@ export function StationView({
                         {r.is_member ? stripSystemEmoji(r.last_message?.content ?? "") || "まだ投稿がありません" : "参加すると会話が見られます"}
                       </span>
                       {r.unread_count > 0 && <UnreadBadge count={r.unread_count} />}
-                      <span style={{ color: C.faint, fontSize: 12 }}>{r.member_count}人</span>
+                      <span style={{ color: C.faint, fontSize: 13 }}>{r.member_count}人</span>
                     </button>
                   );
                 })}
@@ -462,20 +461,20 @@ export function StationView({
             >
               <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
                 <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>ミッションログ</h2>
-                <span style={{ fontSize: 12, color: C.muted }}>最新の決定事項</span>
-                <Link href={`/${data.workspace.slug}/dashboard`} style={{ marginLeft: "auto", fontSize: 13, color: C.accentText, textDecoration: "none" }}>
+                <span style={{ fontSize: 13, color: C.muted }}>最新の決定事項</span>
+                <Link href={`/${data.workspace.slug}/dashboard`} style={{ marginLeft: "auto", fontSize: 14, color: C.accentText, textDecoration: "none" }}>
                   決定事項をすべて見る →
                 </Link>
               </div>
               {missionLog.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, color: C.muted }}>
+                <p style={{ margin: 0, fontSize: 14, color: C.muted }}>
                   まだ決定事項はありません。チャットで決まったことに「決定」を付けると、ここに記録されます。
                 </p>
               ) : (
                 missionLog.map((m) => (
                   <div key={m.id} style={{ display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap", fontSize: 14 }}>
-                    <span style={{ color: C.accentText, fontSize: 12, minWidth: 56 }}>{formatMonthDay(m.at)}</span>
-                    <span style={{ color: C.muted, fontSize: 12, minWidth: 140 }}>{roomName(m.channel_id)}</span>
+                    <span style={{ color: C.accentText, fontSize: 13, minWidth: 56 }}>{formatMonthDay(m.at)}</span>
+                    <span style={{ color: C.muted, fontSize: 13, minWidth: 140 }}>{roomName(m.channel_id)}</span>
                     <span style={{ flex: "1 1 260px", lineHeight: 1.6 }}>{stripSystemEmoji(m.content)}</span>
                   </div>
                 ))
@@ -509,8 +508,8 @@ export function StationView({
                     <span style={{ width: 14, height: 14, borderRadius: "50%", background: selected.color, flexShrink: 0 }} />
                     <h1 style={{ margin: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.4 }}>{selected.name}</h1>
                   </div>
-                  {selected.description && <p style={{ margin: 0, fontSize: 13, color: C.muted, lineHeight: 1.6 }}>{selected.description}</p>}
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 2, fontSize: 13, color: C.sub }}>
+                  {selected.description && <p style={{ margin: 0, fontSize: 14, color: C.muted, lineHeight: 1.6 }}>{selected.description}</p>}
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 2, fontSize: 14, color: C.sub }}>
                     {selected.role === "lab" && <span>{planetStage(selected.team_count)}・チーム{selected.team_count}つ</span>}
                     <span>{selected.member_count}人</span>
                     {selected.is_member && (
@@ -555,10 +554,10 @@ export function StationView({
                 ) : tab === "chat" ? (
                   <>
                     <div ref={chatScrollRef} className="st-scroll" style={{ flexGrow: 1, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", maxHeight: "60vh" }}>
-                      {messagesLoading && messages.length === 0 && <p style={{ margin: 0, color: C.muted, fontSize: 13 }}>読み込み中…</p>}
-                      {messagesError && <p role="alert" style={{ margin: 0, color: "#FF9B9B", fontSize: 13 }}>{messagesError}</p>}
+                      {messagesLoading && messages.length === 0 && <p style={{ margin: 0, color: C.muted, fontSize: 14 }}>読み込み中…</p>}
+                      {messagesError && <p role="alert" style={{ margin: 0, color: "#FF9B9B", fontSize: 14 }}>{messagesError}</p>}
                       {!messagesLoading && !messagesError && messages.length === 0 && (
-                        <p style={{ margin: 0, color: C.muted, fontSize: 13, lineHeight: 1.7 }}>
+                        <p style={{ margin: 0, color: C.muted, fontSize: 14, lineHeight: 1.7 }}>
                           まだ投稿がありません。最初のひとことを話しかけてみましょう。
                         </p>
                       )}
@@ -568,7 +567,7 @@ export function StationView({
                           <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
                             <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
                               <span style={{ fontWeight: 700, fontSize: 14 }}>{m.name}</span>
-                              <span style={{ fontSize: 12, color: C.faint }}>{formatTime(m.createdAt)}</span>
+                              <span style={{ fontSize: 13, color: C.faint }}>{formatTime(m.createdAt)}</span>
                             </div>
                             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "#DCE3F5", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                               {m.content}
@@ -576,7 +575,7 @@ export function StationView({
                             {(m.isDecision || m.status === "in_progress") && (
                               <span
                                 style={{
-                                  alignSelf: "flex-start", padding: "2px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700,
+                                  alignSelf: "flex-start", padding: "2px 10px", borderRadius: 999, fontSize: 13, fontWeight: 700,
                                   color: "#0B1020", background: m.isDecision ? C.done : C.idea,
                                 }}
                               >
@@ -720,7 +719,7 @@ function PlanetButton({
           </span>
           {room.unread_count > 0 && <UnreadBadge count={room.unread_count} />}
         </span>
-        <span style={{ fontSize: 12, color: C.sub, whiteSpace: "nowrap" }}>{room.member_count}人</span>
+        <span style={{ fontSize: 13, color: C.sub, whiteSpace: "nowrap" }}>{room.member_count}人</span>
       </span>
     </button>
   );
@@ -735,7 +734,7 @@ function EventPanel({
   return (
     <div style={{ flexGrow: 1, padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
       <button type="button" onClick={onBack} style={{ ...ghostBtn, alignSelf: "flex-start" }}>← 部屋のチャットに戻る</button>
-      <span style={{ color: C.accentText, fontSize: 13, letterSpacing: "0.1em" }}>着陸予定のイベント</span>
+      <span style={{ color: C.accentText, fontSize: 14, letterSpacing: "0.1em" }}>着陸予定のイベント</span>
       <h1 style={{ margin: 0, fontSize: 22, lineHeight: 1.4 }}>{event.title}</h1>
       <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, color: "#DCE3F5" }}>
         <span>日時：{formatEventWhen(event.start_at)}</span>
@@ -763,7 +762,7 @@ function EventPanel({
           <button
             type="button"
             onClick={onOpenChat}
-            style={{ alignSelf: "flex-start", minHeight: 36, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.done}`, background: "transparent", color: C.done, fontSize: 13, fontFamily: "inherit", cursor: "pointer" }}
+            style={{ alignSelf: "flex-start", minHeight: 36, padding: "0 14px", borderRadius: 999, border: `1px solid ${C.done}`, background: "transparent", color: C.done, fontSize: 14, fontFamily: "inherit", cursor: "pointer" }}
           >
             そのチャットを開く
           </button>
@@ -778,7 +777,7 @@ function LogList({ title, color, items, variant }: { title: string; color: strin
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <h2 style={{ margin: 0, fontSize: 14, color }}>{title}</h2>
       {items.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 13, color: C.muted }}>まだありません</p>
+        <p style={{ margin: 0, fontSize: 14, color: C.muted }}>まだありません</p>
       ) : (
         items.map((text, i) => (
           <div
@@ -801,7 +800,7 @@ function LogList({ title, color, items, variant }: { title: string; color: strin
 function Avatar({ name, url, color }: { name: string; url: string | null; color: string }) {
   const style: CSSProperties = {
     flex: "0 0 auto", width: 36, height: 36, borderRadius: "50%", background: C.cardSoft, border: `2px solid ${color}`,
-    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, overflow: "hidden",
+    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, overflow: "hidden",
   };
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -814,7 +813,7 @@ function UnreadBadge({ count }: { count: number }) {
   return (
     <span
       aria-label={`未読${count}件`}
-      style={{ minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: C.accent, color: C.accentInk, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+      style={{ minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: C.accent, color: C.accentInk, fontSize: 12, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -854,26 +853,26 @@ function Rocket() {
 
 const ghostBtn: CSSProperties = {
   minHeight: 36, padding: "0 12px", borderRadius: 999, border: `1px solid ${C.lineStrong}`, background: "transparent",
-  color: C.sub, fontSize: 13, fontFamily: "inherit", cursor: "pointer",
+  color: C.sub, fontSize: 14, fontFamily: "inherit", cursor: "pointer",
 };
 
 function pill(on: boolean): CSSProperties {
   return {
-    minHeight: 34, padding: "0 14px", borderRadius: 999, border: "none", fontSize: 13, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
+    minHeight: 34, padding: "0 14px", borderRadius: 999, border: "none", fontSize: 14, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
     background: on ? C.accent : "transparent", color: on ? C.accentInk : C.muted,
   };
 }
 
 function tabStyle(on: boolean): CSSProperties {
   return {
-    minHeight: 36, padding: "0 14px", borderRadius: 10, fontSize: 13, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
+    minHeight: 36, padding: "0 14px", borderRadius: 10, fontSize: 14, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
     background: on ? "#1C2547" : "transparent", color: on ? C.text : C.muted, border: `1px solid ${on ? "#3A4680" : "transparent"}`,
   };
 }
 
 function tag(on: boolean, color: string): CSSProperties {
   return {
-    minHeight: 28, padding: "0 10px", borderRadius: 999, fontSize: 12, fontFamily: "inherit", cursor: "pointer",
+    minHeight: 28, padding: "0 10px", borderRadius: 999, fontSize: 13, fontFamily: "inherit", cursor: "pointer",
     background: on ? color : "transparent", color: on ? "#0B1020" : C.sub, border: `1px solid ${on ? color : "#2A3566"}`,
     fontWeight: on ? 700 : 400,
   };

@@ -11,9 +11,9 @@ export const C = {
   lineBright: "#3A4680",
   input: "#111830",
   text: "#EEF2FF",
-  sub: "#C3CBE2",
-  muted: "#A9B4D0",
-  faint: "#8C97B8",
+  sub: "#DCE2F2",
+  muted: "#C3CBE2",
+  faint: "#A9B4D0",
   accent: "#FF8A3D",
   accentInk: "#1A0E05",
   accentText: "#FFB07A",
@@ -29,7 +29,8 @@ export const C = {
   danger: "#FF9C9C",
 } as const;
 
-export const STATION_FONT_FAMILY = "var(--font-station-mono), var(--font-station-dot), monospace";
+// 飾りの英数字だけに使う字体（本文は Huddle 標準のゴシック体）
+export const STATION_MONO = "var(--font-station-mono), ui-monospace, monospace";
 
 // 会員の種類。kids は本人が選べない（運営が設定する）
 export const MEMBER_TYPES = [
