@@ -38,7 +38,7 @@
 - [x] 運営管理画面 /station/admin（基本設定・キッズ見まもり・会員の種類・部屋の色・協賛企業・物語・通信・QR 作り直し）
 - [x] 宇宙 WS の全画面（チャット・サイドバー・タスク等）を宇宙の配色に（共通部品の色変数を差し替え。他WSは不変）
 - [x] app-security-guardian で監査 → ステーション内の P1/P2（キッズ情報の直接 SELECT・回答すり替え・非公開ルーム名・AI 回数・キッズの非公開チャンネル/DM化）は 20261219032000 で修正済み
-- [ ] 要相談（オーナー判断）: P0 既存 RLS の穴 = workspace_members に自分を owner で INSERT できる / channel_members_insert が true・channels UPDATE で is_dm 等を書き換えられる（全 WS に影響）
+- [x] 2026-12-19 オーナー承認のうえ修正（20261219040000_fix_membership_rls.sql）: P0 既存 RLS の穴 = workspace_members に自分を owner で INSERT できる / channel_members_insert が true・channels UPDATE で is_dm 等を書き換えられる（全 WS に影響）
 - [ ] 最後に huddle-test を mie-space から外す
 
 ## レビュー

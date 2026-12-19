@@ -10,40 +10,22 @@ export async function createWorkspace(formData: FormData) {
   if (!user) throw new Error("未認証");
 
   const name = formData.get("name") as string;
-  const asciiSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const asciiSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60).replace(/-$/, "");
   const slug = asciiSlug || `ws-${crypto.randomUUID().slice(0, 8)}`;
 
-  const { data: workspace, error } = await supabase
-    .from("workspaces")
-    .insert({ name, slug })
-    .select()
-    .single();
-
-  if (error) throw new Error(error.message);
-
-  // 作成者をownerとして追加
-  await supabase.from("workspace_members").insert({
-    workspace_id: workspace.id,
-    user_id: user.id,
-    role: "owner",
+  // WS の作成・作成者を owner に・#general の作成を1つの RPC でまとめて行う。
+  // 画面から workspace_members へ直接 INSERT できると、誰でも他人の WS に owner として入れてしまうため
+  // （2026-12-19 監査 P0）、INSERT は RPC だけに限っている。
+  const { data: createdSlug, error } = await supabase.rpc("create_workspace_with_owner", {
+    p_name: name,
+    p_slug: slug,
   });
 
-  // #general チャンネルを自動作成（作成者を自動でメンバー追加）
-  // NOTE: 012以降 channels_select が招待制になったため、普通の .insert().select() は
-  // 挿入直後のSELECTが RLS に弾かれて null を返し、作成者が channel_members に
-  // 追加されないまま general にリダイレクトされて詰む。atomic RPC でまとめて処理する。
-  const { error: channelErr } = await supabase.rpc("create_channel_with_member", {
-    p_workspace_id: workspace.id,
-    p_name: "general",
-    p_slug: "general",
-    p_is_private: false,
-  });
-
-  if (channelErr) {
-    throw new Error(`generalチャンネル作成失敗: ${channelErr.message}`);
+  if (error || typeof createdSlug !== "string") {
+    throw new Error(`ワークスペース作成失敗: ${error?.message ?? "不明なエラー"}`);
   }
 
-  redirect(`/${workspace.slug}/general`);
+  redirect(`/${createdSlug}/general`);
 }
 
 // メッセージ送信
