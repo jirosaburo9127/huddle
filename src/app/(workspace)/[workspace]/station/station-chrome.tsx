@@ -13,6 +13,8 @@ const NAV = [
   { key: "community", label: "コミュニティ" },
   { key: "checkin", label: "チェックイン" },
   { key: "passport", label: "パスポート" },
+  { key: "launch", label: "打ち上げ" },
+  { key: "timeline", label: "年表" },
 ] as const;
 
 export function StationLogo({ size = 26 }: { size?: number }) {
@@ -28,7 +30,7 @@ export function StationNav({ workspaceSlug }: { workspaceSlug: string }) {
   const pathname = usePathname();
   const current = pathname.split("/")[3] ?? "";
   return (
-    <nav aria-label="ステーションのページ" className="st-noscrollbar" style={{ display: "flex", gap: 4, overflowX: "auto", maxWidth: "100%" }}>
+    <nav aria-label="ステーションのページ" style={{ display: "flex", flexWrap: "wrap", gap: 4, maxWidth: "100%" }}>
       {NAV.map((n) => {
         const on = current === n.key;
         return (

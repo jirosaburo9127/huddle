@@ -525,10 +525,25 @@ export function StationView({
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
                       {teamsOf(selected.channel_id).map((t) => (
                         <button key={t.channel_id} type="button" onClick={() => pickRoom(t.channel_id)} style={tag(false, t.color)}>
-                          チーム｜{t.name}
+                          {t.name}
                         </button>
                       ))}
                     </div>
+                  )}
+                  {selected.role === "team" && (
+                    <Link
+                      href={`/${data.workspace.slug}/station/team/${selected.slug}`}
+                      style={{ alignSelf: "flex-start", marginTop: 4, fontSize: 14, color: C.accentText, textDecoration: "none" }}
+                    >
+                      チームのページ（ミッションボード）を開く →
+                    </Link>
+                  )}
+                  {selected.role === "lab" && selected.is_member && (
+                    <CreateTeamForm
+                      key={selected.channel_id}
+                      labChannelId={selected.channel_id}
+                      onCreated={(slug) => router.push(`/${data.workspace.slug}/station/team/${slug}`)}
+                    />
                   )}
                   {selected.is_member && (
                     <div role="tablist" style={{ display: "flex", gap: 6, marginTop: 6 }}>
@@ -884,4 +899,54 @@ function primaryBtn(disabled: boolean): CSSProperties {
     fontWeight: 700, fontSize: 14, fontFamily: "inherit", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.5 : 1,
     flexShrink: 0,
   };
+}
+
+// ラボの中にチームをつくる（つくった人がまず参加。惑星の成長に反映される）
+function CreateTeamForm({ labChannelId, onCreated }: { labChannelId: string; onCreated: (slug: string) => void }) {
+  const supabase = useMemo(() => createClient(), []);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} style={{ ...ghostBtn, alignSelf: "flex-start", marginTop: 4 }}>
+        ＋ このラボにチームをつくる
+      </button>
+    );
+  }
+
+  async function submit() {
+    const n = name.trim();
+    if (busy || n.length < 2) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: e } = await supabase.rpc("create_station_team", { p_lab_channel_id: labChannelId, p_name: n, p_description: "" });
+    if (e || typeof data !== "string") {
+      setError(`チームをつくれませんでした（${e?.message ?? "不明なエラー"}）`);
+      setBusy(false);
+      return;
+    }
+    onCreated(data);
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
+      <label htmlFor={`team-${labChannelId}`} style={{ fontSize: 13, color: C.sub }}>チームの名前（2〜30文字）</label>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <input
+          id={`team-${labChannelId}`} className="st-input" value={name} maxLength={30} autoFocus placeholder="例：みえの宇宙食"
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) void submit(); }}
+          style={{ flex: "1 1 160px", minWidth: 0, height: 40, borderRadius: 10, border: `1px solid ${C.lineStrong}`, background: "#111830", color: C.text, padding: "0 12px", fontSize: 14, fontFamily: "inherit" }}
+        />
+        <button type="button" onClick={() => void submit()} disabled={busy || name.trim().length < 2} style={primaryBtn(busy || name.trim().length < 2)}>
+          {busy ? "つくっています…" : "つくる"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} style={ghostBtn}>やめる</button>
+      </div>
+      {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: C.danger }}>{error}</p>}
+    </div>
+  );
 }

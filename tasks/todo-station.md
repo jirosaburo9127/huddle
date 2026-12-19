@@ -24,8 +24,11 @@
 - [ ] 第4段階へ: kids 会員の名前を伏せる・DM 禁止（いまは kids を設定する手段が無いので実害なし）
 
 ## 第3段階: ラボとチーム
-- [ ] lab_proposals / supports / 打ち上げトリガー / team_stories
-- [ ] 打ち上げ申請・チームページ・年表
+- [x] migration 20261219020000_station_labs.sql（launch_goal / lab_proposals / lab_proposal_supports / team_stories / create_lab_proposal / toggle_lab_support（目標到達でその場で打ち上げ）/ create_station_team / get_station_timeline）本番DB適用
+- [x] 打ち上げ申請 /station/launch・チームページ /station/team/[slug]（ミッションボード=tasks、決定事項からミッション化、光、取材候補、物語の表示）・年表 /station/timeline（成長の表・できごと・絞り込み・印刷）
+- [x] マップの部屋パネルに「このラボにチームをつくる」とチームページへのリンク
+- [x] 権限テスト（外部者は全部不可・未参加ラボにチーム不可・直接書き込み不可・物語は管理者のみ・提案は1人3つまで・打ち上げ後は取り消し不可・anon 不可）
+- [ ] 第4段階へ: team_stories の登録画面（管理画面）・launch_goal の変更画面
 
 ## 第4段階: 外向けとキッズ
 - [ ] 公開ページ /p/[slug] + get_public_station
@@ -49,3 +52,10 @@
 - 落とし穴: React Compiler の lint（preserve-manual-memoization）で useMemo の依存が弾かれる → 手動 useMemo を外して解決。
 - 落とし穴: スマホのボトムシートは下タブ（z-55）に隠れる → シートを bottom: 56px+safe-area に置く。
 - 2026-12-19 オーナー指摘「見辛い」→ 原因は文字。ドット字体をやめ標準ゴシックに、文字を一段ずつ大きく（最小12px）、薄い文字を明るく。等幅は英字の飾り（ロゴ・SPACE PASSPORT・会員番号）だけ。
+### 第3段階（2026-12-19）
+- 打ち上げは toggle_lab_support の中で提案行を FOR UPDATE ロック → 数える → 目標到達ならチャンネル・station_rooms・賛同者の参加・ひろばへの投稿（system_event=lab_launched）まで1トランザクション。二重打ち上げなし。
+- チームは create_station_team（ラボ参加者のみ）。チャンネル名は「チーム｜名前」、色は親ラボと同じ。惑星の成長段階はこのチーム数。
+- ミッションボードは既存 tasks をそのまま使う（RLS はチャンネルメンバー）。担当の通知は既存トリガー任せ。
+- 落とし穴: station_rooms は channels への FK が2本（channel_id / parent_channel_id）あるので、PostgREST の埋め込みは `station_rooms!station_rooms_channel_id_fkey` と明示しないとエラー。
+- 落とし穴: ナビが6つになりスマホで横スクロールの外に隠れた → 折り返し表示に変更。
+- 検証用に作った提案・チーム・ミッション・投稿は削除済み（mie-space はチャンネル7・投稿0・提案0・チーム0）。
