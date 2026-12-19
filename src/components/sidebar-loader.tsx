@@ -7,6 +7,8 @@ import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
 import { BottomTabBar } from "@/components/bottom-tab-bar";
 import { MainPane } from "@/components/main-pane";
 import { MobileDetailTransition } from "@/components/mobile-detail-transition";
+import { StationThemeStyle } from "@/components/station-theme-style";
+import { isStationWorkspace } from "@/lib/station/server";
 
 type WorkspaceShellProps = {
   workspaceSlug: string;
@@ -108,8 +110,12 @@ export async function WorkspaceShell({ workspaceSlug, children }: WorkspaceShell
     .maybeSingle();
   const isMaster = !!ownProfile?.is_master;
 
+  // 宇宙ワークスペースは Huddle とは別の見た目にする（配色をまるごと差し替える）
+  const isStation = await isStationWorkspace(workspaceSlug);
+
   return (
     <>
+      {isStation && <StationThemeStyle />}
       <Sidebar
         workspace={result.workspace}
         channels={result.channels || []}
