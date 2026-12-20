@@ -25,6 +25,7 @@ import { stationMono } from "@/lib/station/fonts";
 import { C, STATION_MONO } from "@/lib/station/theme";
 import { StationLogo, StationNav, StationGlobalStyle } from "./station-chrome";
 import { RoomView, type RoomMessage } from "./room-view";
+import { InviteModal } from "@/components/invite-modal";
 import type { StationPerson as StationMember } from "@/lib/station/people";
 
 const ROOM_MESSAGE_LIMIT = 30;
@@ -83,6 +84,7 @@ export function StationView({
   const defaultRoomId = planets[0]?.channel_id ?? rooms[0]?.channel_id ?? null;
   const [selectedId, setSelectedId] = useState<string | null>(defaultRoomId);
   const [view, setView] = useState<"map" | "list">("map");
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [panel, setPanel] = useState<Panel>({ kind: "room" });
   const [tab, setTab] = useState<"chat" | "log">("chat");
   const [events, setEvents] = useState<StationEvent[]>(data.events);
@@ -451,6 +453,10 @@ export function StationView({
             <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: hereCount > 0 ? C.here : C.faint }} />
             ビルに {hereCount}人
           </Link>
+          {/* 招待: ステーション画面では PC のサイドバーを出さないので、ここに入口を置く */}
+          <button type="button" onClick={() => setInviteOpen(true)} style={{ ...ghostBtn, whiteSpace: "nowrap" }}>
+            メンバーを招待
+          </button>
           <StationNav workspaceSlug={data.workspace.slug} isAdmin={data.is_admin} />
           <div
             role="group"
@@ -461,6 +467,7 @@ export function StationView({
             <button type="button" onClick={() => setView("list")} style={pill(view === "list")}>チャット表示</button>
           </div>
         </header>
+        {inviteOpen && <InviteModal workspaceId={data.workspace.id} onClose={() => setInviteOpen(false)} />}
 
         <div style={{ display: "flex", flexWrap: "wrap", flexGrow: 1, minHeight: 0 }}>
           {/* ---------- 左: マップ / 一覧 + ミッションログ ---------- */}
