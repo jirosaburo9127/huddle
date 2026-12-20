@@ -9,6 +9,9 @@ export type StationPassport = {
   status_message: string | null;
   lab_channel_ids: string[];
   issued_at: string;
+  // アバター（宇宙飛行士の宇宙服の色と頭の装備）
+  avatar_suit?: string;
+  avatar_gear?: string;
 };
 
 export type StationPerson = {
@@ -56,4 +59,30 @@ export function suggestMates(me: StationPerson | null, people: StationPerson[], 
     .sort((a, b) => b.shared - a.shared)
     .slice(0, max)
     .map((x) => x.p);
+}
+
+// ---------- アバター ----------
+// 宇宙服の色（DB の CHECK 制約と同じ並び）
+export const AVATAR_SUITS = ["#5B8DEF", "#3FBF8A", "#9C7BEA", "#E8833A", "#E0B43C", "#E2607A"] as const;
+export const AVATAR_GEARS = [
+  { key: "antenna", label: "アンテナ" },
+  { key: "fin", label: "ひれ" },
+  { key: "none", label: "なし" },
+] as const;
+export type AvatarGear = (typeof AVATAR_GEARS)[number]["key"];
+
+export type AvatarLook = { suit: string; gear: AvatarGear; code: string };
+
+// パスポート未発行の人も、user_id から色を決めて毎回同じ見た目にする
+export function avatarOf(p: Pick<StationPerson, "user_id" | "passport"> | null | undefined, fallbackId = ""): AvatarLook {
+  const id = p?.user_id ?? fallbackId;
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  const suit = p?.passport?.avatar_suit && (AVATAR_SUITS as readonly string[]).includes(p.passport.avatar_suit)
+    ? p.passport.avatar_suit
+    : AVATAR_SUITS[h % AVATAR_SUITS.length];
+  const g = p?.passport?.avatar_gear;
+  const gear: AvatarGear = g === "antenna" || g === "fin" || g === "none" ? g : "antenna";
+  const code = p?.passport ? String(p.passport.member_no).padStart(3, "0") : "---";
+  return { suit, gear, code };
 }

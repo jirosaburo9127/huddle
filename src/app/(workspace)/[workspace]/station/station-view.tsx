@@ -24,19 +24,10 @@ import { stationMono } from "@/lib/station/fonts";
 
 import { C, STATION_MONO } from "@/lib/station/theme";
 import { StationLogo, StationNav, StationGlobalStyle } from "./station-chrome";
+import { RoomView, type RoomMessage } from "./room-view";
+import type { StationPerson as StationMember } from "@/lib/station/people";
 
 const ROOM_MESSAGE_LIMIT = 30;
-
-type RoomMessage = {
-  id: string;
-  content: string;
-  createdAt: string;
-  userId: string;
-  name: string;
-  avatarUrl: string | null;
-  isDecision: boolean;
-  status: string | null;
-};
 
 type MessageRow = {
   id: string;
@@ -45,6 +36,9 @@ type MessageRow = {
   user_id: string;
   is_decision: boolean | null;
   status: string | null;
+  reply_count: number | null;
+  has_file: boolean | null;
+  reactions: { id: string }[] | null;
   profiles: { display_name: string | null; avatar_url: string | null } | { display_name: string | null; avatar_url: string | null }[] | null;
 };
 
@@ -62,9 +56,12 @@ export function StationView({
   data,
   currentUserId,
   hereCount,
+  people,
 }: {
   data: StationMapData;
   currentUserId: string;
+  // 会員（アバター・在館）。部屋の画面で使う
+  people: StationMember[];
   // いまビルにいる人の数（チェックイン中）
   hereCount: number;
 }) {
@@ -185,7 +182,7 @@ export function StationView({
       setMessagesError(null);
       const { data: rows, error } = await supabase
         .from("messages")
-        .select("id, content, created_at, user_id, is_decision, status, profiles(display_name, avatar_url)")
+        .select("id, content, created_at, user_id, is_decision, status, reply_count, has_file, reactions(id), profiles(display_name, avatar_url)")
         .eq("channel_id", room.channel_id)
         .is("deleted_at", null)
         .is("system_event", null)
@@ -210,6 +207,9 @@ export function StationView({
             avatarUrl: p?.avatar_url || null,
             isDecision: !!m.is_decision,
             status: m.status,
+            replyCount: m.reply_count ?? 0,
+            reactionCount: m.reactions?.length ?? 0,
+            hasFile: !!m.has_file,
           };
         })
         .reverse();
@@ -367,6 +367,43 @@ export function StationView({
         @media (prefers-reduced-motion: reduce){.st-live{animation:none}.st-orb{transition:none}.st-room-open{animation:none}}
       `}</style>
       <StationGlobalStyle />
+      {roomOpen && selected && (
+        <RoomView
+          key={selected.channel_id}
+          workspace={data.workspace}
+          room={selected}
+          rooms={rooms}
+          people={people}
+          currentUserId={currentUserId}
+          messages={messages}
+          messagesLoading={messagesLoading}
+          messagesError={messagesError}
+          chatScrollRef={chatScrollRef}
+          draft={draft}
+          onDraftChange={setDraft}
+          onInputFocus={setMessageInputFocused}
+          sending={sending}
+          onSend={() => void send()}
+          joining={joining}
+          onJoin={() => void join(selected)}
+          ideas={roomIdeas}
+          decisions={roomDecisions}
+          events={events.filter((e) => e.channel_id === selected.channel_id)}
+          eventBusy={eventBusy}
+          onToggleGoing={(ev) => void toggleGoing(ev)}
+          onLeave={leaveRoom}
+          onEnterRoom={(id) => enterRoom(id, null)}
+          teamForm={
+            selected.role === "lab" ? (
+              <CreateTeamForm
+                key={selected.channel_id}
+                labChannelId={selected.channel_id}
+                onCreated={(slug) => router.push(`/${data.workspace.slug}/station/team/${slug}`)}
+              />
+            ) : null
+          }
+        />
+      )}
       {entering && (
         <RoomEntry
           key={entering.room.channel_id}
@@ -560,35 +597,15 @@ export function StationView({
           {/* ---------- 右: 部屋のチャット / 予定の詳細 ---------- */}
           <aside
             ref={asideRef}
-            aria-label={roomOpen && selected ? `${selected.name}の部屋` : "部屋のチャット"}
-            className={roomOpen ? "st-room-open" : undefined}
-            style={
-              roomOpen
-                ? {
-                    // 入室中は部屋の画面として全面に出す（PC では中央 880px に寄せる）。
-                    // 下の余白は .st-room-open で指定（スマホは下部タブの高さぶん空ける）
-                    position: "fixed", inset: 0, zIndex: 60, boxSizing: "border-box",
-                    background: C.panel, display: "flex", flexDirection: "column",
-                    paddingTop: "env(safe-area-inset-top)",
-                    paddingLeft: "max(0px, calc((100vw - 880px) / 2))", paddingRight: "max(0px, calc((100vw - 880px) / 2))",
-                  }
-                : {
-                    flex: "1 1 380px", maxWidth: "100%", minWidth: 0, boxSizing: "border-box",
-                    borderLeft: `1px solid ${C.line}`, background: C.panel, display: "flex", flexDirection: "column",
-                    minHeight: 520,
-                  }
-            }
+            aria-label="部屋のチャット"
+            style={{
+              flex: "1 1 380px", maxWidth: "100%", minWidth: 0, boxSizing: "border-box",
+              borderLeft: `1px solid ${C.line}`, background: C.panel, display: "flex", flexDirection: "column",
+              minHeight: 520,
+            }}
           >
-            {roomOpen && selected && (
-              <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: `1px solid ${C.line}` }}>
-                <button type="button" onClick={leaveRoom} style={ghostBtn}>← ステーションに戻る</button>
-                <span style={{ marginLeft: "auto", fontFamily: STATION_MONO, fontSize: 13, letterSpacing: "0.14em", color: C.sub }}>
-                  IN ROOM
-                </span>
-                <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", background: selected.color, boxShadow: `0 0 12px ${selected.color}` }} />
-              </div>
-            )}
-            {!roomOpen && panel.kind === "event" && selectedEvent ? (
+            {/* 入室中は部屋の画面（RoomView）が全面に出るので、ここは描かない（チャット欄の ref を取り合わないため） */}
+            {roomOpen ? null : panel.kind === "event" && selectedEvent ? (
               <EventPanel
                 event={selectedEvent}
                 roomName={roomName(selectedEvent.channel_id)}
@@ -664,7 +681,7 @@ export function StationView({
                   </div>
                 ) : tab === "chat" ? (
                   <>
-                    <div ref={chatScrollRef} className="st-scroll" style={{ flexGrow: 1, minHeight: 0, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", maxHeight: roomOpen ? undefined : "60vh" }}>
+                    <div ref={chatScrollRef} className="st-scroll" style={{ flexGrow: 1, minHeight: 0, padding: "16px 20px", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", maxHeight: "60vh" }}>
                       {messagesLoading && messages.length === 0 && <p style={{ margin: 0, color: C.muted, fontSize: 14 }}>読み込み中…</p>}
                       {messagesError && <p role="alert" style={{ margin: 0, color: "#FF9B9B", fontSize: 14 }}>{messagesError}</p>}
                       {!messagesLoading && !messagesError && messages.length === 0 && (

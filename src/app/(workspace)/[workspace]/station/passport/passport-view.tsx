@@ -4,15 +4,20 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
+  AVATAR_GEARS,
+  AVATAR_SUITS,
+  avatarOf,
   displayNameOf,
   passportNo,
   shortLabName,
   suggestMates,
+  type AvatarGear,
   type StationPeopleData,
 } from "@/lib/station/people";
 import { C, MEMBER_TYPES, STATION_MONO, memberTypeOf, type MemberType } from "@/lib/station/theme";
 import { StationFrame } from "../station-chrome";
 import { MemberTypeBadge, PersonAvatar, useGreet } from "../station-people-ui";
+import { AstroAvatar } from "../station-avatar";
 
 const MAX = { org: 60, skill: 100, dream: 200, status: 40 } as const;
 
@@ -29,6 +34,9 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
   const [dream, setDream] = useState(passport?.dream ?? "");
   const [status, setStatus] = useState(passport?.status_message ?? "");
   const [labIds, setLabIds] = useState<string[]>(passport?.lab_channel_ids ?? []);
+  const initialLook = avatarOf(me, currentUserId);
+  const [suit, setSuit] = useState<string>(initialLook.suit);
+  const [gear, setGear] = useState<AvatarGear>(initialLook.gear);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -59,6 +67,15 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
       setError(`保存できませんでした（${e1.message}）`);
       setSaving(false);
       return;
+    }
+    // アバターは発行したあとにだけ保存できる（発行と同時なら、発行の直後に保存する）
+    if (!issued || passport.avatar_suit !== suit || passport.avatar_gear !== gear) {
+      const { error: e3 } = await supabase.rpc("set_station_avatar", { p_workspace_id: data.workspace.id, p_suit: suit, p_gear: gear });
+      if (e3) {
+        setError(`アバターを保存できませんでした（${e3.message}）`);
+        setSaving(false);
+        return;
+      }
     }
     if ((passport?.status_message ?? "") !== status) {
       const { error: e2 } = await supabase.rpc("set_station_status", { p_workspace_id: data.workspace.id, p_status: status });
@@ -151,6 +168,35 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
             </div>
           </div>
 
+          <div role="group" aria-label="アバター" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <span style={labelStyle}>アバター（ラボの部屋や会話で、あなたの代わりに出ます）</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+              <AstroAvatar look={{ suit, gear, code: initialLook.code }} size={72} />
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {AVATAR_SUITS.map((c, i) => (
+                    <button
+                      key={c} type="button" aria-pressed={suit === c} aria-label={`宇宙服の色 ${i + 1}`}
+                      onClick={() => { setSuit(c); markDirty(); }}
+                      style={{
+                        width: 40, height: 40, borderRadius: "50%", background: c, cursor: "pointer",
+                        border: suit === c ? `3px solid ${C.text}` : `3px solid transparent`, boxShadow: suit === c ? `0 0 0 2px ${c}` : "none",
+                      }}
+                    />
+                  ))}
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {AVATAR_GEARS.map((g) => (
+                    <button key={g.key} type="button" aria-pressed={gear === g.key} onClick={() => { setGear(g.key); markDirty(); }} style={choice(gear === g.key, C.accent)}>
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <span style={{ fontSize: 13, color: C.faint, lineHeight: 1.6 }}>胸の番号は会員番号です。</span>
+          </div>
+
           <Field label="いまのひとこと（コミュニティに表示されます）" htmlFor="pp-status" count={status.length} max={MAX.status}>
             <input
               id="pp-status" className="st-input" value={status} maxLength={MAX.status} placeholder="例：試作仲間募集中！"
@@ -183,7 +229,7 @@ export function PassportView({ data, currentUserId }: { data: StationPeopleData;
               <span style={{ fontSize: 14, color: C.muted, fontFamily: STATION_MONO }}>{issued ? `No. ${passportNo(passport.member_no)}` : "No. ――――"}</span>
             </div>
             <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
-              {me && <PersonAvatar person={me} size={96} color={C.accent} />}
+              <AstroAvatar look={{ suit, gear, code: initialLook.code }} size={90} title="あなたのアバター" />
               <div style={{ flex: "1 1 220px", minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
                 <span style={{ fontSize: 26, lineHeight: 1.3, overflowWrap: "anywhere" }}>{name}</span>
                 <span style={{ fontSize: 14, color: C.sub, overflowWrap: "anywhere" }}>{org.trim() || "所属"}</span>
