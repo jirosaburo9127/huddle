@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { StationMapData } from "./map";
 import type { StationPeopleData } from "./people";
 import type { LabProposal, LaunchPageData, TimelineData } from "./labs";
+import type { IdeaMarketData } from "./ideas";
 
 // ステーションマップのデータを取得する（リクエスト内で1回だけ実行）。
 // ステーション未設定の WS・非メンバーの場合は null。
@@ -120,3 +121,13 @@ export const getStationWorkspace = cache(async (workspaceSlug: string) => {
   if (!data) return null;
   return { id: data.id as string, slug: data.slug as string, name: data.name as string };
 });
+
+// アイディア市場のデータ（非メンバー・ステーション未設定なら null）
+export async function getIdeaMarket(workspaceId: string): Promise<IdeaMarketData | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_idea_market", { p_workspace_id: workspaceId });
+  if (error) {
+    throw new Error(`アイディア市場の読み込みに失敗しました: ${error.message}`);
+  }
+  return (data as IdeaMarketData | null) ?? null;
+}

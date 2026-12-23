@@ -14,6 +14,7 @@ const NAV = [
   { key: "checkin", label: "チェックイン" },
   { key: "passport", label: "パスポート" },
   { key: "launch", label: "打ち上げ" },
+  { key: "ideas", label: "アイディア" },
   { key: "timeline", label: "年表" },
   { key: "newsletter", label: "通信" },
   { key: "kids", label: "キッズ" },
