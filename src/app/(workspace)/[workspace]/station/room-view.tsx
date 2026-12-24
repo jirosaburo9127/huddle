@@ -288,9 +288,13 @@ export function RoomView({
                       {!messagesLoading && !messagesError && messages.length === 0 && (
                         <p style={{ margin: 0, color: C.muted, fontSize: 14, lineHeight: 1.7 }}>まだ投稿がありません。最初のひとことを話しかけてみましょう。</p>
                       )}
-                      {messages.map((m) => (
-                        <ChatBubble key={m.id} m={m} mine={m.userId === currentUserId} look={lookOf(m.userId)} name={nameOf(m.userId, m.name)} />
-                      ))}
+                      {messages.length > 0 && (
+                        <div style={{ display: "flex", flexDirection: "column" }}>
+                          {messages.map((m) => (
+                            <ChatBubble key={m.id} m={m} mine={m.userId === currentUserId} look={lookOf(m.userId)} name={nameOf(m.userId, m.name)} />
+                          ))}
+                        </div>
+                      )}
                     </>
                   )}
 
@@ -568,16 +572,16 @@ function ChatBubble({ m, mine, look, name }: { m: RoomMessage; mine: boolean; lo
     m.hasFile ? "ファイルあり" : null,
   ].filter(Boolean) as string[];
   return (
-    <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+    <div style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "16px 4px", borderBottom: `1px solid ${C.line}` }}>
       <AstroAvatar look={look} size={36} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: "1 1 auto" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0, flex: "1 1 auto" }}>
         <span style={{ fontSize: 12, color: C.muted, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <b style={{ color: mine ? C.accentText : C.text, fontSize: 14 }}>{mine ? `${name}（あなた）` : name}</b>
           {formatTime(m.createdAt)}
           {m.isDecision && <span style={{ padding: "0 8px", borderRadius: 4, background: C.done, color: "#0B1020", fontWeight: 700 }}>決定事項</span>}
           {!m.isDecision && m.status === "in_progress" && <span style={{ padding: "0 8px", borderRadius: 4, background: C.idea, color: "#0B1020", fontWeight: 700 }}>進行中</span>}
         </span>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: C.text, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.8, color: C.text, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
           {m.content || "（ファイル）"}
         </p>
         {notes.length > 0 && <span style={{ fontSize: 12, color: C.sub }}>{notes.join("・")}</span>}
