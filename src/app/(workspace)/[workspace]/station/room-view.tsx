@@ -561,42 +561,27 @@ function RoomScene({
 }
 
 function ChatBubble({ m, mine, look, name }: { m: RoomMessage; mine: boolean; look: ReturnType<typeof avatarOf>; name: string }) {
-  const chips = [
+  // 枠や吹き出しは付けず、「アイコン・名前・本文」を左揃えで並べる（自分の投稿も同じ並び）
+  const notes = [
     m.reactionCount > 0 ? `リアクション ${m.reactionCount}` : null,
     m.replyCount > 0 ? `返信 ${m.replyCount}` : null,
     m.hasFile ? "ファイルあり" : null,
   ].filter(Boolean) as string[];
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "flex-end", justifyContent: mine ? "flex-end" : "flex-start" }}>
-      {!mine && <AstroAvatar look={look} size={40} />}
-      <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, maxWidth: "min(560px, 78%)", alignItems: mine ? "flex-end" : "flex-start" }}>
+    <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+      <AstroAvatar look={look} size={36} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: "1 1 auto" }}>
         <span style={{ fontSize: 12, color: C.muted, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          {!mine && <b style={{ color: C.text }}>{name}</b>}
+          <b style={{ color: mine ? C.accentText : C.text, fontSize: 14 }}>{mine ? `${name}（あなた）` : name}</b>
           {formatTime(m.createdAt)}
-          {m.isDecision && <span style={{ padding: "1px 8px", background: C.done, color: "#0B1020", fontWeight: 700 }}>決定事項</span>}
-          {!m.isDecision && m.status === "in_progress" && <span style={{ padding: "1px 8px", background: C.idea, color: "#0B1020", fontWeight: 700 }}>進行中</span>}
+          {m.isDecision && <span style={{ padding: "0 8px", borderRadius: 4, background: C.done, color: "#0B1020", fontWeight: 700 }}>決定事項</span>}
+          {!m.isDecision && m.status === "in_progress" && <span style={{ padding: "0 8px", borderRadius: 4, background: C.idea, color: "#0B1020", fontWeight: 700 }}>進行中</span>}
         </span>
-        <div
-          style={{
-            padding: "10px 14px", fontSize: 14, lineHeight: 1.65, whiteSpace: "pre-wrap", wordBreak: "break-word", boxSizing: "border-box",
-            borderRadius: mine ? "8px 8px 2px 8px" : "8px 8px 8px 2px",
-            background: "#1B2550", color: C.text,
-            border: `1px solid ${m.isDecision ? C.done : mine ? C.accent : "transparent"}`,
-          }}
-        >
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: C.text, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
           {m.content || "（ファイル）"}
-        </div>
-        {chips.length > 0 && (
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {chips.map((c) => (
-              <span key={c} style={{ padding: "2px 10px", borderRadius: 4, background: "#141C3A", border: `1px solid ${C.lineStrong}`, fontSize: 12, color: C.sub }}>
-                {c}
-              </span>
-            ))}
-          </div>
-        )}
+        </p>
+        {notes.length > 0 && <span style={{ fontSize: 12, color: C.sub }}>{notes.join("・")}</span>}
       </div>
-      {mine && <AstroAvatar look={look} size={40} />}
     </div>
   );
 }
