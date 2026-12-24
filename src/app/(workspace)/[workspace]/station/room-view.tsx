@@ -169,22 +169,21 @@ export function RoomView({
       }}
     >
       <style>{`
-        .st-deck{cursor:pointer;transition:transform .12s ease,background .12s ease}
-        .st-deck:hover{transform:translateY(-2px);background:#1B2550 !important}
-        .st-deck:active{transform:translateY(3px);border-bottom-width:2px !important}
-        .st-deck[aria-selected="true"],.st-deck[aria-selected="true"]:hover{background:${C.accent} !important;color:#0B1020 !important;border-bottom-color:#A8501C !important;border-bottom-width:2px !important;transform:translateY(3px)}
-        .st-deck[aria-selected="true"] .st-deck-code{color:#3A1A06 !important}
-        .st-deck:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #FFFFFF}
+        .st-deck{cursor:pointer;transition:color .12s ease,border-color .12s ease}
+        .st-deck:hover{color:${C.text} !important}
+        .st-deck[aria-selected="true"]{color:${C.accentText} !important;border-bottom-color:${C.accent} !important}
+        .st-deck:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px}
         .st-chamfer-btn{cursor:pointer;transition:transform .12s ease}
         .st-chamfer-btn:active{transform:translateY(2px)}
         @keyframes stBob{50%{transform:translateY(-2px)}}
         .st-bob{animation:stBob 4.5s ease-in-out infinite}
+        .st-back:hover{color:${C.text} !important}
         @media (prefers-reduced-motion: reduce){.st-deck,.st-chamfer-btn{transition:none}.st-bob{animation:none}}
       `}</style>
 
       {/* ---------- 見出し ---------- */}
-      <header style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "12px 20px", borderBottom: `1px solid ${C.line}` }}>
-        <button type="button" onClick={onLeave} className="st-chamfer-btn" style={backBtn}>
+      <header style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", padding: "14px 20px 6px" }}>
+        <button type="button" onClick={onLeave} className="st-back" style={backBtn}>
           ← ステーション
         </button>
         <PlanetMark room={room} />
@@ -236,8 +235,8 @@ export function RoomView({
                 role="tablist"
                 aria-label="部屋の切り替え"
                 style={{
-                  display: "grid", gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, gap: 8,
-                  margin: "14px 16px 0", padding: "10px 10px 12px", background: C.panel, border: `1px solid ${C.line}`,
+                  display: "flex", gap: 4, overflowX: "auto", overflowY: "hidden", flexShrink: 0,
+                  margin: "4px 16px 0", borderBottom: `1px solid ${C.line}`,
                 }}
               >
                 {tabs.map((t) => (
@@ -249,22 +248,21 @@ export function RoomView({
                     onClick={() => setTab(t.id)}
                     className="st-deck"
                     style={{
-                      position: "relative", height: 70, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-                      gap: 2, padding: 0, border: "none", borderBottom: "5px solid #070B18", background: "#141C3A", color: C.text,
-                      fontFamily: "inherit", clipPath: chamfer(10),
+                      position: "relative", height: 48, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flexShrink: 0,
+                      padding: "0 10px", border: "none", borderBottom: "2px solid transparent", marginBottom: -1, background: "transparent", color: C.muted,
+                      fontFamily: "inherit", whiteSpace: "nowrap",
                     }}
                   >
+                    <span className="hidden sm:inline-flex" aria-hidden="true"><TabIcon id={t.id} /></span>
+                    <span style={{ fontSize: 15, fontWeight: 700 }}>
+                      {t.label}
+                      {t.count !== undefined && <span style={{ fontWeight: 400, marginLeft: 6 }}>{t.count}</span>}
+                    </span>
                     {t.badge ? (
-                      <span style={{ position: "absolute", top: 6, right: 8, minWidth: 18, height: 18, padding: "0 5px", boxSizing: "border-box", borderRadius: 9, background: C.idea, color: "#0B1020", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <span style={{ minWidth: 18, height: 18, padding: "0 5px", boxSizing: "border-box", borderRadius: 9, background: C.idea, color: "#0B1020", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         {t.badge}
                       </span>
                     ) : null}
-                    <TabIcon id={t.id} />
-                    <span style={{ fontSize: 14, fontWeight: 700 }}>
-                      {t.label}
-                      {t.count !== undefined && <span style={{ fontFamily: STATION_MONO, fontWeight: 400, marginLeft: 6 }}>{t.count}</span>}
-                    </span>
-                    <span className="st-deck-code" style={{ fontFamily: STATION_MONO, fontSize: 11, color: C.faint, letterSpacing: "0.1em" }}>{t.code}</span>
                   </button>
                 ))}
               </div>
@@ -383,7 +381,7 @@ export function RoomView({
                   }}
                   // PC では右下に「みかん」ボタンが浮いているので、その分だけ右を空ける
                   className="pr-4 lg:pr-24"
-                  style={{ display: "flex", gap: 8, alignItems: "center", padding: "10px 16px", borderTop: `1px solid ${C.line}`, background: C.panel }}
+                  style={{ display: "flex", gap: 8, alignItems: "center", padding: "10px 16px 12px" }}
                 >
                   <label htmlFor="station-room-msg" className="sr-only">メッセージ</label>
                   <input
@@ -414,7 +412,7 @@ export function RoomView({
           className="hidden lg:flex st-scroll"
           style={{
             flex: "1 1 320px", maxWidth: 380, minWidth: 0, boxSizing: "border-box", padding: "20px 22px", overflowY: "auto",
-            borderLeft: `1px solid ${C.line}`, background: C.panel, flexDirection: "column", gap: 22,
+            borderLeft: `1px solid ${C.line}`, flexDirection: "column", gap: 28,
           }}
         >
           <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -442,8 +440,8 @@ export function RoomView({
           <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <h2 style={sectionTitle}>次の予定</h2>
             {nextEvent ? (
-              <div style={{ padding: 14, background: C.card, border: `1px solid ${C.line}`, display: "flex", flexDirection: "column", gap: 8 }}>
-                <span style={{ fontFamily: STATION_MONO, fontSize: 14, color: C.accentText }}>{formatEventWhen(nextEvent.start_at)}</span>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <span style={{ fontSize: 14, color: C.accentText }}>{formatEventWhen(nextEvent.start_at)}</span>
                 <span style={{ fontSize: 15, fontWeight: 700 }}>{nextEvent.title}</span>
                 <span style={{ fontSize: 13, color: C.muted }}>
                   {nextEvent.location ? `${nextEvent.location}・` : ""}参加 {nextEvent.going_count}人
@@ -462,7 +460,7 @@ export function RoomView({
               <h2 style={sectionTitle}>このラボの衛星（チーム）</h2>
               {teams.length === 0 && <p style={emptyText}>まだチームはありません。</p>}
               {teams.map((t) => (
-                <button key={t.channel_id} type="button" onClick={() => onEnterRoom(t.channel_id)} className="st-chamfer-btn" style={{ ...cardLink, padding: 12 }}>
+                <button key={t.channel_id} type="button" onClick={() => onEnterRoom(t.channel_id)} className="st-back" style={teamLink}>
                   <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", background: "#E8ECF8", boxShadow: "0 0 8px #FFFFFF99" }} />
                   <span style={{ flex: 1, fontSize: 14, fontWeight: 700, textAlign: "left" }}>{t.name}</span>
                   <span style={{ fontFamily: STATION_MONO, fontSize: 13, color: C.accentText }}>{t.member_count}人</span>
@@ -603,8 +601,13 @@ const sectionTitle: CSSProperties = { margin: "4px 0 0", fontSize: 15, fontWeigh
 const emptyText: CSSProperties = { margin: 0, fontSize: 14, color: C.muted, lineHeight: 1.7 };
 
 const backBtn: CSSProperties = {
-  height: 44, padding: "0 16px", border: `1px solid ${C.lineStrong}`, background: "transparent", color: C.sub,
-  fontSize: 14, fontFamily: "inherit", clipPath: chamfer(8),
+  height: 44, padding: "0 4px", border: "none", background: "transparent", color: C.sub,
+  fontSize: 14, fontFamily: "inherit", cursor: "pointer",
+};
+
+const teamLink: CSSProperties = {
+  display: "flex", alignItems: "center", gap: 10, padding: "6px 0", width: "100%", boxSizing: "border-box",
+  background: "none", border: "none", color: C.text, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
 };
 
 const cardLink: CSSProperties = {
